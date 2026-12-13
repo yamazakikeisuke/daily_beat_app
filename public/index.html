@@ -14,14 +14,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191c" media="(prefers-color-scheme: dark)">
-<meta name="description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。チャンスは1日1回。登録なし、ブラウザですぐ遊べる。">
+<meta name="description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。本番は1日1回（練習は何度でも）。登録なし、ブラウザですぐ遊べる。">
 <!-- link previews on social media and chat apps (the image is drawn by scripts/make-og.mjs). No headlines here: they are never republished. -->
 <link rel="canonical" href="https://yamazakikeisuke.github.io/daily_beat_app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Daily Beat">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="Daily Beat｜たたいて、ニュースをめくれ。">
-<meta property="og:description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。チャンスは1日1回。登録なし、ブラウザですぐ遊べる。">
+<meta property="og:description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。本番は1日1回（練習は何度でも）。登録なし、ブラウザですぐ遊べる。">
 <meta property="og:url" content="https://yamazakikeisuke.github.io/daily_beat_app/">
 <meta property="og:image" content="https://yamazakikeisuke.github.io/daily_beat_app/og.png">
 <meta property="og:image:width" content="1200">
@@ -209,7 +209,7 @@ details button{min-height:40px;font-size:14px;padding:4px 6px}
   <!-- a dot glides along the double rule at today's tempo; none in quiet mode or with reduced motion -->
   <div class="pulsewrap"><svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg><i class="head" aria-hidden="true"></i></div>
  </header>
- <p class="demo" id="demo">ニュース×音ゲーアプリです。曲は毎日自動生成。ニュースは朝日新聞デジタルのRSSから読み込みます。</p>
+ <p class="demo" id="demo">１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。</p>
  <article class="hero">
   <div class="htop"><span class="sticker">今日の一曲</span>
   <p class="bubble">拍に合わせてたたいて、<br>見出しを<em>めくれ！</em></p></div>
@@ -764,7 +764,7 @@ function home(){
  const tk=new Set(td.map(artKey)), md2=ms=>new Date(ms).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'});
  HOMEU=Object.entries(ST.arts).filter(([key])=>!tk.has(key)).map(([,v])=>v).sort((x,y)=>(y.seen||0)-(x.seen||0)).slice(0,30);
  $('#feed').innerHTML=HOMEU.length?HOMEU.map((r,i)=>{const g=[...r.rev].filter(c=>c==='1').length;return `<button class="acard" data-u="${i}"><b>${r.un?esc(r.t):maskT(r.t,r.rev)}</b><small><span>${esc(r.cat)} · ${r.un?`${md2(r.un)}にそろった`:`あと${r.rev.length-g}字`}${r.sample?' · サンプル記事':''}</span><span class="open">記事を読む →</span></small></button>`}).join(''):'<p class="dim" style="font-size:14px">まだありません。これまでに遊んだ見出しがここに並び、伏せ字のままでも記事を開けます。</p>';
- if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='ニュース×音ゲーアプリです。曲は毎日自動生成。ニュースは朝日新聞デジタルのRSSから読み込みます。'; else if(NEWS.trial)$('#demo').textContent='ニュース×音ゲーアプリです。曲は毎日自動生成。いまはサンプル記事を出しています（試験公開版）。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
+ if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。'; else if(NEWS.trial)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。毎朝できたての1分の曲に合わせてたたくと、見出しが1字ずつめくれていきます。いまはサンプルの見出しを出しています（試験公開版）。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
  $('#dhash').textContent=sp.hash.join(' / ');
 }
 let cur=null, curKey=null, PEND=null;

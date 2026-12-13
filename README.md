@@ -1,6 +1,6 @@
 # Daily Beat
 
-ニュースアプリに組み込む、1日1曲のリズムゲームの試作です。朝日新聞デジタルへの組み込みの前に、GitHub Pages で試験公開するための構成になっています。`main` に push すると自動で公開されます。
+ニュースと音ゲーを組み合わせたブラウザーゲームです。
 
 ## 遊ぶ
 **https://yamazakikeisuke.github.io/daily_beat_app/**

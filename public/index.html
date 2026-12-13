@@ -126,6 +126,11 @@ details.more summary{color:var(--ai)}
 .hhead span{font-size:14px;color:var(--dim)}
 .hhead .streak{margin:0;font-size:14px;font-weight:700;color:var(--dim)}
 .hhead .streak b{margin-right:2px}
+/* played articles start folded: a tap on the header opens them */
+.fold>summary{list-style:none;min-height:44px;align-items:center;color:inherit}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary span::after{content:" ▼";font-size:11px}
+.fold[open]>summary span::after{content:" ▲"}
 .trow{display:grid;grid-template-columns:88px minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:0;margin-top:8px;padding:0;border:0;background:none;text-align:left;border-radius:0}
 .ctag{font-size:14px;font-weight:700;text-align:center;border:1.5px solid var(--ink);border-radius:999px;background:var(--bub);padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hl{font-weight:900;font-size:15px;line-height:1.5}
@@ -217,7 +222,7 @@ details button{min-height:40px;font-size:14px;padding:4px 6px}
   <!-- a dot glides along the double rule at today's tempo; none in quiet mode or with reduced motion -->
   <div class="pulsewrap"><svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick t1" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg><i class="head" aria-hidden="true"></i><i class="hit h1" style="left:0"></i><i class="hit h2" style="left:25%"></i><i class="hit h3" style="left:50%"></i><i class="hit h4" style="left:75%"></i></div>
  </header>
- <p class="demo" id="demo">１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しはまだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。</p>
+ <p class="demo" id="demo">１分で楽しめるニュース×落下型音楽ゲーム</p>
  <article class="hero">
   <div class="htop"><span class="sticker">今日の一曲</span>
   <p class="bubble">拍に合わせてたたいて、<br>見出しを<em>めくれ！</em></p></div>
@@ -234,11 +239,11 @@ details button{min-height:40px;font-size:14px;padding:4px 6px}
   <div class="hhead"><h3>ゲームの記録</h3><p class="streak" id="streak1"></p></div>
   <div class="tide" id="tide1"></div>
  </section>
- <section class="hsec">
-  <div class="hhead"><h3>遊んだ記事</h3></div>
+ <details class="hsec fold" id="feedbox">
+  <summary class="hhead"><h3>遊んだ記事</h3><span id="feedc"></span></summary>
   <p class="dim" id="feedn" style="font-size:14px" hidden></p>
   <div id="feed"></div>
- </section>
+ </details>
  <p class="src" id="credit">出典：<a href="https://www.asahi.com/" target="_blank" rel="noopener">朝日新聞ウェブ版（https://www.asahi.com/）</a></p>
  <!-- demo panel for testing: shown only with ?dev in the address -->
  <details id="dev" hidden>
@@ -780,7 +785,7 @@ function home(){
  const quick=ST.S.seen&&!r?.st, again=!!r?.st;
  $('#gopen').innerHTML=`${again?'もう一度遊ぶ':quick?'今日の本番（1日1回）':'ゲームをはじめる'}<span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5L13 8L4 13.5Z"/></svg></span>`;
  $('#gopen').disabled=off;
- $('#gset').textContent=r?.res?`本番 ${RANKS[r.res.r][0]}${r.best?` · ベスト ${RANKS[r.best.r][0]}`:''} · ${setText()}`:quick||again?setText():'はじめての方は練習から';
+ $('#gset').textContent=r?.res||quick||again?setText():'はじめての方は練習から';
  $('#gres').hidden=!r?.res;
  $('#gchange').hidden=!(quick||again);
  tide('#tide1','#streak1');
@@ -792,12 +797,13 @@ function home(){
   const inner=`<span class="ctag">${esc(a.cat)}</span><span><span class="hl">${hlHTML(a.t,rec.rev)}</span>${played?`<small>${g===n?'そろいました':`あと${n-g}字`} · <span class="open">記事を読む →</span></small>`:''}</span>`;
   return played?`<button class="trow" data-t="${i}" aria-label="${i+1}本目の記事を読む（${n}字中${g}字が現れています）">${inner}</button>`:`<div class="trow" aria-label="${i+1}本目の見出し（${n}字、まだ伏せ字）">${inner}</div>`;
  }).join(''):'<p class="dim" style="font-size:14px">今日はゲームに使える見出しがありません。</p>';
- $('#tdn').textContent=td.length?`叩くと字が現れる · ${got}/${tot}字${NEWS.live?'':'（サンプル）'}`:'';
+ $('#tdn').textContent=td.length?`叩くと字が現れる · ${got}/${tot}字`:'';
  // played articles from earlier days (today's are listed above)
  const tk=new Set(td.map(artKey)), md2=ms=>new Date(ms).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'});
  HOMEU=Object.entries(ST.arts).filter(([key])=>!tk.has(key)).map(([,v])=>v).sort((x,y)=>(y.seen||0)-(x.seen||0)).slice(0,30);
+ $('#feedc').textContent=HOMEU.length?HOMEU.length+'本':'';
  $('#feed').innerHTML=HOMEU.length?HOMEU.map((r,i)=>{const g=[...r.rev].filter(c=>c==='1').length;return `<button class="acard" data-u="${i}"><b>${r.un?esc(r.t):maskT(r.t,r.rev)}</b><small><span>${esc(r.cat)} · ${r.un?`${md2(r.un)}にそろった`:`あと${r.rev.length-g}字`}${r.sample?' · サンプル記事':''}</span><span class="open">記事を読む →</span></small></button>`}).join(''):'<p class="dim" style="font-size:14px">まだありません。これまでに遊んだ見出しがここに並び、伏せ字のままでも記事を開けます。</p>';
- if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しはまだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。'; else if(NEWS.trial)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。毎朝できたての1分の曲に合わせてたたくと、見出しが1字ずつめくれていきます。いまはサンプルの見出しを出しています（試験公開版）。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
+  $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
  $('#dhash').textContent=sp.hash.join(' / ');
 }
 let cur=null, curKey=null, PEND=null;

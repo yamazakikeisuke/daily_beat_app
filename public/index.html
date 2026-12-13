@@ -4,6 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Beat</title>
+<!-- installable: home-screen and desktop icons (drawn by scripts/make-icons.mjs) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Daily Beat">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15191c" media="(prefers-color-scheme: dark)">
 <meta name="claude:search" content="Daily Beat is a prototype of a daily rhythm mini game embedded in a fictional newspaper app. Each morning a new one-minute song is generated from the date, and readers tap falling ink-dot notes in two or four lanes, with sound or in a silent mode with a pulsing guide line. Results show a newspaper-term rating (scoop, front page, inside page, short item), a shareable wave of blocks, a streak calendar and a sample article card. Paper, ink and vermilion newspaper look; similar to daily puzzle games and falling-note rhythm games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +64,7 @@ details.more summary{color:var(--ai)}
 .tide i.today{border:3px solid var(--pop)}
 .streak{margin-top:8px;font-size:15px}
 .streak b{color:var(--pop);font:700 20px "Space Grotesk",system-ui,sans-serif}
-/* home (案1): gothic type, rounded cards, a rule that pulses with today's tempo */
+/* home (案1): gothic type, rounded cards, and a still double rule with one dot gliding along it at today's tempo */
 :root{--pop:light-dark(#D23A1B,#FF7A55);--hero:light-dark(#D9CCFF,#2E2747);--lime:#DDF65B;--bub:light-dark(#fff,#1c2125)}
 #home{font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 #home .num,.mrow .logo,.mrow .pill{font-family:"Space Grotesk",system-ui,sans-serif}
@@ -62,14 +72,13 @@ details.more summary{color:var(--ai)}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mrow .logo{font-weight:700;font-size:28px;letter-spacing:-.04em}
 .mrow .pill{font-weight:700;font-size:12px;letter-spacing:.06em;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px}
-.pulse{display:block;width:100%;height:14px;margin-top:6px}
-.pulse .tick{fill:var(--line)}
-.pulse .thick{transform-box:fill-box;transform-origin:center;animation:beat var(--spb,.6s) ease-out infinite}
-.pulse .tick{animation:tick calc(var(--spb,.6s)*4) steps(1) infinite}
-.pulse .t2{animation-delay:calc(var(--spb,.6s)*1)}.pulse .t3{animation-delay:calc(var(--spb,.6s)*2)}.pulse .t4{animation-delay:calc(var(--spb,.6s)*3)}
-#home.calm .pulse *{animation:none}
-@keyframes beat{0%{transform:scaleY(2.2)}35%,100%{transform:scaleY(1)}}
-@keyframes tick{0%{fill:var(--pop)}25%,100%{fill:var(--line)}}
+/* nothing blinks or changes size: the rule stays still and a dot glides across it once per bar (4 beats) */
+.pulsewrap{position:relative;margin-top:6px}
+.pulse{display:block;width:100%;height:14px}
+.pulse .tick{fill:var(--pop)}
+.pulsewrap .head{position:absolute;top:-1px;left:0;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--pop);opacity:0;animation:glide calc(var(--spb,.6s)*4) linear infinite}
+#home.calm .pulsewrap .head{animation:none;opacity:0}
+@keyframes glide{0%{left:0;opacity:0}6%{opacity:1}94%{opacity:1}100%{left:100%;opacity:0}}
 .hero{position:relative;background:var(--hero);border-radius:24px;padding:18px 18px 16px;margin-top:6px}
 .sticker{display:inline-block;transform:rotate(-4deg);background:var(--lime);color:#111;border:1.5px solid #111;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:900}
 .htop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -170,8 +179,8 @@ details button{min-height:40px;font-size:14px;padding:4px 6px}
 <section id="home" class="scr">
  <header class="mast2">
   <div class="mrow"><b class="logo">Daily Beat</b><span class="pill" id="hdate"></span></div>
-  <!-- the double rule pulses with today's tempo; still in quiet mode and with reduced motion -->
-  <svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect class="thick" x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg>
+  <!-- a dot glides along the double rule at today's tempo; none in quiet mode or with reduced motion -->
+  <div class="pulsewrap"><svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg><i class="head" aria-hidden="true"></i></div>
  </header>
  <p class="demo" id="demo">ニュース×音ゲーのデモ画面です。ニュースは朝日新聞デジタルのRSSから読み込みます。</p>
  <article class="hero">

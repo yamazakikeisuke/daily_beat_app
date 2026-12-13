@@ -1,1 +1,45 @@
+# Publishes public/ to GitHub Pages on every push to main, and again every morning at 04:00 JST
+# so the site carries that morning's headlines.
+# Only the files in public/ go online; specs, notes, scripts and serve.js stay in the repository.
+# News: scripts/fetch-news.mjs writes public/news.json (headline, URL, section and time of each article)
+# into the site being published. The file is never committed, so no headlines pile up in the repository;
+# each run replaces the previous day's. If the feed cannot be read, the site shows its sample articles.
+# One-time setting: Settings > Pages > Build and deployment > Source = "GitHub Actions".
+name: Deploy to GitHub Pages
 
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 19:00 UTC = 04:00 JST, when the day's song changes. GitHub may start it some minutes late.
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch today's headlines
+        run: node scripts/fetch-news.mjs public/news.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4

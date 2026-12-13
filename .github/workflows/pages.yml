@@ -1,5 +1,5 @@
-# Publishes public/ to GitHub Pages on every push to main, and again every morning at 04:00 JST
-# so the site carries that morning's headlines.
+# Publishes public/ to GitHub Pages on every push to main, and again three times every morning
+# (04:17, 04:47 and 05:17 JST) so the site carries that morning's headlines.
 # Only the files in public/ go online; specs, notes, scripts and serve.js stay in the repository.
 # News: scripts/fetch-news.mjs writes public/news.json (headline, URL, section and time of each article)
 # into the site being published. The file is never committed, so no headlines pile up in the repository;
@@ -11,8 +11,12 @@ on:
   push:
     branches: [main]
   schedule:
-    # 19:00 UTC = 04:00 JST, when the day's song changes. GitHub may start it some minutes late.
-    - cron: '0 19 * * *'
+    # 04:17, 04:47 and 05:17 JST (19:17, 19:47, 20:17 UTC). The song changes at 04:00 JST. GitHub may start a
+    # scheduled run late or drop it when busy (most often on the hour), so the times avoid :00 and there are
+    # three of them: any one that runs is enough, and each later run only refreshes the headlines.
+    - cron: '17 19 * * *'
+    - cron: '47 19 * * *'
+    - cron: '17 20 * * *'
   workflow_dispatch:
 
 permissions:

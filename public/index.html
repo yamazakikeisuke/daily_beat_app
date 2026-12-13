@@ -454,7 +454,7 @@ async function loadNews(){
  // (native fetch) and the same-origin relay at ./rss (serve.js locally, functions/rss.js on a host with
  // functions). The feed itself is never fetched directly: asahi.com sends no CORS header, so it always fails.
  // Last, ./news.json: headlines, links, sections and times that the Pages workflow (scripts/fetch-news.mjs)
- // fetches at 04:00 JST and publishes with the site. Older than 36 hours counts as missing.
+ // fetches at 04:17, 04:47 and 05:17 JST and publishes with the site. Older than 36 hours counts as missing.
  // If every route fails, the page shows its sample articles.
  const get=(u,as)=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r[as]()});
  const tries=[];
@@ -979,7 +979,7 @@ function result(res,honban,md,unlock,heads,ly){
  tide('#tide2','#streak2');
  // tomorrow's song is fixed by the date, so it can be announced now
  const nk=shiftKey(today(),1), ns=day(nk);
- $('#rnext').innerHTML=`明日 ${fmt(nk)} の一曲<br><b>「${esc(ns.name)}」</b> #${gname(ns)} · テンポ ${ns.bpm}<br><small>朝4時に新しい曲と見出しが届きます</small>`;
+ $('#rnext').innerHTML=`明日 ${fmt(nk)} の一曲<br><b>「${esc(ns.name)}」</b> #${gname(ns)} · テンポ ${ns.bpm}<br><small>朝4時に新しい曲が、そのあと新しい見出しが届きます</small>`;
  show('#result');
 }
 

@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Beat</title>
+<meta name="claude:search" content="Daily Beat is a prototype of a daily rhythm mini game embedded in a fictional newspaper app. Each morning a new one-minute song is generated from the date, and readers tap falling ink-dot notes in two or four lanes, with sound or in a silent mode with a pulsing guide line. Results show a newspaper-term rating (scoop, front page, inside page, short item), a shareable wave of blocks, a streak calendar and a sample article card. Paper, ink and vermilion newspaper look; similar to daily puzzle games and falling-note rhythm games.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Old+Mincho:wght@700&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f7f4ec,#15191c);--ink:light-dark(#1e2a33,#ece7dc);--shu:light-dark(#c63f17,#f0703f);--hit:light-dark(#c63f17,#ffb070);--ai:light-dark(#2a737a,#7cc8ce);--dim:light-dark(#56616a,#a3a9a6);--line:light-dark(rgba(30,42,51,.16),rgba(236,231,220,.18));--card:light-dark(#fffdf7,#1c2125);--out:light-dark(#e6e0d1,#0c0f11);--koi:light-dark(#e2551b,#f07a45);--koi2:light-dark(#c42d1f,#e0584a);--cream:light-dark(#fffaf0,#d6cebf);--pad:light-dark(#4e8a55,#4f8a5a);--water:light-dark(rgba(42,115,122,.09),rgba(124,200,206,.08))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--out);color:var(--ink);font:16px/1.65 "Hiragino Sans","Noto Sans JP","Yu Gothic UI","Meiryo",system-ui,sans-serif;overflow:hidden}
+#app{position:relative;height:100%;max-width:460px;margin:0 auto;background:var(--paper);overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.scr{position:absolute;inset:0;overflow-y:auto;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.scr[hidden],[hidden]{display:none!important}
+h1,h2,.mincho{font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;font-weight:700;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,9vw,42px)}
+h2{font-size:24px}
+h3{font-size:16px;margin:22px 0 8px;padding-top:10px;border-top:1px solid var(--line)}
+p{margin:6px 0 0}
+small,.dim{color:var(--dim)}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:8px 14px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ai);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.primary{background:var(--shu);border-color:var(--shu);color:light-dark(#fff,#1a0d06);font-weight:700;font-size:18px;width:100%;min-height:56px}
+.second{width:100%;min-height:56px;font-size:18px;font-weight:700;border:2px solid var(--ink)}
+.ghost{background:transparent}
+.link{border:0;background:none;color:var(--ai);text-decoration:underline;padding:0 4px;min-height:44px;font-size:15px}
+.gset{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:15px}
+.wait{text-align:center}
+.wait p{font-size:20px;color:var(--ink)}
+.msg{margin-top:12px;font-size:17px}
+.fs{font-size:15px;color:var(--dim);margin-top:6px}
+.counts li.m{opacity:.6}
+details.more{margin-top:14px;border-top:0;padding-top:0}
+details.more summary{color:var(--ai)}
+.rng{display:grid;grid-template-columns:6em minmax(0,1fr) 3.5em;gap:8px;align-items:center}
+.rng input{width:100%;accent-color:var(--shu);height:32px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:6px}
+.chk input{width:22px;height:22px;accent-color:var(--shu)}
+.mast{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:16px 0 8px;border-bottom:3px double var(--ink);padding-top:max(16px,env(safe-area-inset-top,0px))}
+.mast b{font-size:30px}
+.demo{font-size:13px;color:var(--dim);margin:8px 0 14px}
+.src{font-size:12px;color:var(--dim);margin:10px 0 0}.src a{color:inherit}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--ai);border-radius:4px;padding:0 8px;margin-bottom:6px}
+.tide{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:10px;text-align:center;font-size:12px;color:var(--dim)}
+.tide i{display:block;width:28px;height:28px;margin:0 auto 3px;border-radius:50%;border:1.5px solid var(--line)}
+.tide i.done{background:var(--ink);border-color:var(--ink)}
+.tide i.rest{border-style:dashed;border-color:var(--dim)}
+.tide i.today{border:3px solid var(--pop)}
+.streak{margin-top:8px;font-size:15px}
+.streak b{color:var(--pop);font:700 20px "Space Grotesk",system-ui,sans-serif}
+/* home (案1): gothic type, rounded cards, a rule that pulses with today's tempo */
+:root{--pop:light-dark(#D23A1B,#FF7A55);--hero:light-dark(#D9CCFF,#2E2747);--lime:#DDF65B;--bub:light-dark(#fff,#1c2125)}
+#home{font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+#home .num,.mrow .logo,.mrow .pill{font-family:"Space Grotesk",system-ui,sans-serif}
+.mast2{padding-top:max(16px,env(safe-area-inset-top,0px))}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mrow .logo{font-weight:700;font-size:28px;letter-spacing:-.04em}
+.mrow .pill{font-weight:700;font-size:12px;letter-spacing:.06em;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px}
+.pulse{display:block;width:100%;height:14px;margin-top:6px}
+.pulse .tick{fill:var(--line)}
+.pulse .thick{transform-box:fill-box;transform-origin:center;animation:beat var(--spb,.6s) ease-out infinite}
+.pulse .tick{animation:tick calc(var(--spb,.6s)*4) steps(1) infinite}
+.pulse .t2{animation-delay:calc(var(--spb,.6s)*1)}.pulse .t3{animation-delay:calc(var(--spb,.6s)*2)}.pulse .t4{animation-delay:calc(var(--spb,.6s)*3)}
+#home.calm .pulse *{animation:none}
+@keyframes beat{0%{transform:scaleY(2.2)}35%,100%{transform:scaleY(1)}}
+@keyframes tick{0%{fill:var(--pop)}25%,100%{fill:var(--line)}}
+.hero{position:relative;background:var(--hero);border-radius:24px;padding:18px 18px 16px;margin-top:6px}
+.sticker{display:inline-block;transform:rotate(-4deg);background:var(--lime);color:#111;border:1.5px solid #111;border-radius:999px;padding:2px 12px;font-size:13px;font-weight:900}
+.htop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.bubble{position:relative;margin:0;flex:0 0 auto;max-width:176px;transform:rotate(3deg);background:var(--bub);border:1.5px solid var(--ink);border-radius:16px;padding:8px 11px;font-size:13px;font-weight:900;line-height:1.4}
+.bubble em{font-style:normal;color:var(--pop)}
+.bubble::after{content:"";position:absolute;left:18px;bottom:-7px;width:12px;height:12px;background:var(--bub);border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg)}
+.hero h2{font-family:inherit;font-weight:900;font-size:clamp(48px,17vw,68px);line-height:1;letter-spacing:-.03em;margin:12px 0 0}
+.hero h2.long{font-size:clamp(36px,12vw,52px)}
+.hero h2.off{font-size:30px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0;font-size:13px;font-weight:700;line-height:1.4}
+.tags span{border:1.5px solid var(--ink);border-radius:999px;padding:3px 10px}
+.tags span.dash{border-style:dashed;font-weight:500}
+.go2{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:56px;margin-top:14px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);font-size:17px;font-weight:900;padding:0 8px 0 22px}
+.go2 .play{width:40px;height:40px;border-radius:50%;background:var(--pop);display:inline-grid;place-items:center}
+.go2 .play svg{width:16px;height:16px;fill:#111}
+#home .gset{font-size:13px;color:var(--dim);flex-wrap:nowrap}
+#home #gset{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#home .gset .link{flex:none}
+#home .gset .link{color:var(--ink);font-weight:700;font-size:13px}
+.hsec{margin-top:18px}
+.hhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.hhead h3{font-family:inherit;font-size:16px;font-weight:900;margin:0;padding:0;border:0}
+.hhead span{font-size:12px;color:var(--dim)}
+.hhead .streak{margin:0;font-size:13px;font-weight:700;color:var(--dim)}
+.hhead .streak b{margin-right:2px}
+.trow{display:grid;grid-template-columns:80px minmax(0,1fr);gap:8px;align-items:center;width:100%;min-height:0;margin-top:8px;padding:0;border:0;background:none;text-align:left;border-radius:0}
+.ctag{font-size:11px;font-weight:700;text-align:center;border:1.5px solid var(--ink);border-radius:999px;background:var(--bub);padding:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl{font-weight:900;font-size:15px;line-height:1.5}
+.hl .bar{display:inline-block;max-width:100%;height:.9em;margin:0 .32em .06em 0;border-radius:999px;background:var(--ink);vertical-align:middle}
+.hl .fuse,.acard .fuse{opacity:1;border-radius:.22em;background:var(--ink)}
+.trow small{display:block;font-size:11px;color:var(--dim)}
+.trow small .open,.acard .open{color:var(--ink);font-weight:700}
+.acard{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:16px;background:var(--bub);min-height:0}
+.acard b{display:block;font-size:16px;font-weight:900;line-height:1.45}
+.acard small{display:flex;justify-content:space-between;gap:8px;margin-top:2px;font-size:11px;color:var(--dim)}
+#home .src{margin-top:18px}
+.art{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 0}
+.art b{display:block;font-family:"Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-size:19px;line-height:1.35}
+.art small{display:block;margin-top:4px;font-size:13px}
+.art.locked{cursor:default}
+.fuse{display:inline-block;width:.82em;height:.82em;margin:0 .09em;vertical-align:-.08em;border-radius:2px;background:var(--ink);opacity:.2}
+.art .open{color:var(--ai);font-weight:700}
+.art.big{border:1px solid var(--line);border-radius:6px;padding:16px;background:var(--card)}
+.art.big b{font-size:22px}
+.top{display:flex;align-items:center;justify-content:space-between;padding-top:max(8px,env(safe-area-inset-top,0px));margin-bottom:8px}
+.top button{border:0;padding-left:0}
+.date{font-size:15px;color:var(--dim);margin-top:4px}
+blockquote{margin:14px 0 0;padding:10px 14px;border-left:3px solid var(--ai);background:var(--card);font-size:16px}
+blockquote small{display:block;font-size:13px}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:6px}
+.seg button{padding:6px 4px;line-height:1.3;text-align:center}
+.seg button small{display:block;font-size:13px}
+.seg button[aria-pressed=true]{border:2px solid var(--shu);background:var(--card);font-weight:700}
+.go{margin-top:20px}
+.hint{font-size:14px;color:var(--dim);text-align:center;margin-top:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;font-size:14px;line-height:1.3;padding:6px 10px;text-align:left}
+.chips button[aria-pressed=true]{border:2px solid var(--shu)}
+#play{padding:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+#pz{position:absolute;top:max(8px,env(safe-area-inset-top,0px));left:8px;width:48px;height:48px;padding:0;border-radius:50%;font-weight:700;background:var(--card)}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:color-mix(in srgb,var(--paper) 80%,transparent);padding:16px}
+.ov>div{width:100%;max-width:340px;background:var(--card);border:1px solid var(--ink);border-radius:6px;padding:20px;text-align:center}
+.ov .primary{margin-top:14px}
+.ov button{width:100%;margin-top:8px}
+.rh{font-size:clamp(40px,12vw,52px);margin-top:6px}
+.stars{color:var(--shu);font-size:.6em;letter-spacing:.05em;vertical-align:middle}
+.wave{font:28px/1 ui-monospace,"Menlo","Consolas",monospace;letter-spacing:2px;color:var(--ai);margin:14px 0 0;white-space:pre}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0 0;padding:0;list-style:none;text-align:center}
+.counts li{border:1px solid var(--line);border-radius:6px;padding:6px 2px;font-size:13px;color:var(--dim)}
+.counts b{display:block;font-size:20px;color:var(--ink)}
+.notice{margin-top:14px;padding:12px 14px;border:1px solid var(--ai);border-radius:6px;background:var(--card);font-size:15px}
+.notice button{margin-top:8px;width:100%}
+#toast{position:absolute;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);border-radius:8px;padding:12px 14px;font-size:15px;text-align:center;z-index:9}
+details{margin-top:28px;border-top:3px double var(--ink);padding-top:8px;font-size:14px}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--dim)}
+details label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+details select{font:inherit;min-height:40px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+details .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+details button{min-height:40px;font-size:14px;padding:4px 6px}
+#log{font:12px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--dim);margin:8px 0 0;max-height:180px;overflow:auto}
+.pond{display:block;width:100%;height:64px;border-radius:4px;background:var(--water);overflow:hidden;margin-bottom:10px}
+.pond .sw1{animation:swim1 16s ease-in-out infinite alternate}
+.pond .sw2{animation:swim2 21s ease-in-out infinite alternate}
+.pond .rip{transform-box:fill-box;transform-origin:center;animation:rip 4.5s ease-out infinite}
+.pond .rip.b{animation-delay:2.2s}
+@keyframes swim1{from{transform:translate(0,0)}to{transform:translate(110px,6px)}}
+@keyframes swim2{from{transform:translate(0,0)}to{transform:translate(-100px,-5px)}}
+@keyframes rip{from{transform:scale(.3);opacity:.9}to{transform:scale(1.6);opacity:0}}
+#result .pond{height:72px;margin-top:6px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<section id="home" class="scr">
+ <header class="mast2">
+  <div class="mrow"><b class="logo">Daily Beat</b><span class="pill" id="hdate"></span></div>
+  <!-- the double rule pulses with today's tempo; still in quiet mode and with reduced motion -->
+  <svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect class="thick" x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg>
+ </header>
+ <p class="demo" id="demo">ニュース×音ゲーのデモ画面です。ニュースは朝日新聞デジタルのRSSから読み込みます。</p>
+ <article class="hero">
+  <div class="htop"><span class="sticker">今日の一曲</span>
+  <p class="bubble">拍に合わせてたたいて、<br>見出しを<em>めくれ！</em></p></div>
+  <h2 id="gtitle">今日の一曲</h2>
+  <p class="tags" id="gsub"></p>
+  <button class="go2" id="gopen">ゲームをはじめる</button>
+ </article>
+ <div class="gset"><span id="gset"></span><button class="link" id="gres" hidden>今日の結果</button><button class="link" id="gchange">設定を変える</button></div>
+ <section class="hsec">
+  <div class="hhead"><h3>今日の見出し</h3><span id="tdn"></span></div>
+  <div id="today"></div>
+ </section>
+ <section class="hsec">
+  <div class="hhead"><h3>ゲームの記録</h3><p class="streak" id="streak1"></p></div>
+  <div class="tide" id="tide1"></div>
+ </section>
+ <section class="hsec">
+  <div class="hhead"><h3>遊んだ記事</h3></div>
+  <p class="dim" id="feedn" style="font-size:13px" hidden></p>
+  <div id="feed"></div>
+ </section>
+ <p class="src" id="credit">出典：<a href="https://www.asahi.com/" target="_blank" rel="noopener">朝日新聞ウェブ版（https://www.asahi.com/）</a></p>
+ <!-- demo panel for testing: shown only with ?dev in the address -->
+ <details id="dev" hidden>
+  <summary>デモ用パネル（本番のアプリには出ません）</summary>
+  <label>演出モード <select id="dmode"><option value="auto">自動（ニュースから判定）</option><option value="normal">通常</option><option value="quiet">控えめ（演出なし）</option><option value="off">休止</option></select></label>
+  <p>自動判定: <span id="dauto"></span></p>
+  <p>ニュース: <button class="link" id="dnews" title="もう一度読み込む"></button></p>
+  <p>日付（日本時間・朝4時切替）: <b id="dday"></b></p>
+  <div class="row3"><button id="dprev">前日へ</button><button id="dnow">今日へ</button><button id="dnext">翌日へ</button></div>
+  <div class="row3" style="margin-top:6px"><button id="dreset">今日の本番を消す</button><button id="dcal">校正を消す</button><button id="dall">全データを消す</button></div>
+  <p>譜面ハッシュ（同じ日付なら全端末で一致）: <span id="dhash"></span></p>
+  <p>計測イベント（送信はしません）</p>
+  <pre id="log"></pre>
+ </details>
+</section>
+
+<section id="start" class="scr" hidden>
+ <nav class="top"><button id="sback">← ニュースに戻る</button></nav>
+ <svg class="pond" viewBox="0 0 320 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse class="rip" cx="222" cy="20" rx="24" ry="8" fill="none" stroke="var(--ai)" stroke-width="1.5"/><ellipse class="rip b" cx="92" cy="46" rx="20" ry="7" fill="none" stroke="var(--ai)" stroke-width="1.5"/><g class="sw1"><g transform="translate(58 28) rotate(-8)"><path d="M-20 0Q-29 0-36-8Q-31 0-36 8Q-29 0-20 0Z" fill="var(--koi)"/><ellipse cx="4" cy="7" rx="7" ry="2.4" transform="rotate(35 4 7)" fill="var(--koi)"/><ellipse cx="4" cy="-7" rx="7" ry="2.4" transform="rotate(-35 4 -7)" fill="var(--koi)"/><ellipse rx="24" ry="7.5" fill="var(--cream)" stroke="var(--ink)" stroke-width="1.2"/><ellipse cx="9" cy="-1.5" rx="7" ry="4.6" fill="var(--koi2)"/><ellipse cx="-8" cy="2" rx="5" ry="3.6" fill="var(--koi2)"/></g></g><g class="sw2"><g transform="translate(262 44) rotate(172)"><path d="M-18 0Q-26 0-32-7Q-28 0-32 7Q-26 0-18 0Z" fill="var(--koi)"/><ellipse cx="3" cy="6" rx="6" ry="2.2" transform="rotate(35 3 6)" fill="var(--koi)"/><ellipse cx="3" cy="-6" rx="6" ry="2.2" transform="rotate(-35 3 -6)" fill="var(--koi)"/><ellipse rx="21" ry="6.6" fill="var(--koi)" stroke="var(--ink)" stroke-width="1.2"/><ellipse cx="6" cy="1" rx="6" ry="3.6" fill="var(--cream)"/><ellipse cx="-9" cy="-1.5" rx="4" ry="2.8" fill="var(--cream)"/></g></g><g transform="translate(292 16)"><path d="M0 0L16 -4A17 13 0 1 1 15 4Z" fill="var(--pad)" opacity=".85"/><circle cx="-5" cy="-2" r="4" fill="var(--cream)" stroke="var(--koi2)" stroke-width="1.2"/></g><g transform="translate(14 54)"><path d="M0 0L13 -3A14 10 0 1 1 12 3Z" fill="var(--pad)" opacity=".7"/></g></svg>
+ <p class="date" id="sdate"></p>
+ <h1 id="stitle"></h1>
+ <p class="dim" id="smeta"></p>
+ <blockquote id="snote"></blockquote>
+ <h3>むずかしさ</h3>
+ <div class="seg" id="diffs"></div>
+ <h3>音</h3>
+ <div class="seg" id="snd">
+  <button data-s="1">音あり<small>イヤホン推奨</small></button>
+  <button data-s="0">音なし<small>光と振動で</small></button>
+ </div>
+ <div class="go" id="gobox">
+  <button class="second" id="prac">練習する</button>
+  <button class="primary" id="go" style="margin-top:10px">本番をはじめる</button>
+  <p class="hint" id="ghint"></p>
+ </div>
+ <details class="more">
+  <summary>くわしい設定</summary>
+  <div class="rng"><label for="vis">落下の速さ</label><input type="range" id="vis" min="0.6" max="2" step="0.1"><output id="visv"></output></div>
+  <p class="dim" style="font-size:14px">数字が小さいほど速く落ちます（見えてから線に届くまでの秒数）。</p>
+  <label class="chk"><input type="checkbox" id="lyr"> プレイ中に見出しを出す</label>
+ </details>
+ <h3>過去の曲で練習</h3>
+ <div class="chips" id="past"></div>
+</section>
+
+<section id="play" class="scr" hidden>
+ <canvas id="cv"></canvas>
+ <button id="pz" aria-label="一時停止">II</button>
+ <div class="ov" id="wov" hidden><div class="wait">
+  <p id="wpct">曲を準備中…</p>
+  <p class="dim" style="font-size:15px">準備ができたら自動ではじまります。</p>
+  <button class="primary" id="wsil">音なしですぐ始める</button>
+  <button id="wquit">やめる</button>
+ </div></div>
+ <div class="ov" id="pov" hidden><div>
+  <h2>一時停止</h2>
+  <p class="dim" id="pnote"></p>
+  <button class="primary" id="resume">再開（3 拍で再開）</button>
+  <button id="quit">やめる</button>
+ </div></div>
+</section>
+
+<section id="result" class="scr" hidden>
+ <nav class="top"><span class="dim" id="rkind"></span></nav>
+ <svg class="pond" viewBox="0 0 320 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><ellipse class="rip" cx="222" cy="20" rx="24" ry="8" fill="none" stroke="var(--ai)" stroke-width="1.5"/><ellipse class="rip b" cx="92" cy="46" rx="20" ry="7" fill="none" stroke="var(--ai)" stroke-width="1.5"/><g class="sw1"><g transform="translate(58 28) rotate(-8)"><path d="M-20 0Q-29 0-36-8Q-31 0-36 8Q-29 0-20 0Z" fill="var(--koi)"/><ellipse cx="4" cy="7" rx="7" ry="2.4" transform="rotate(35 4 7)" fill="var(--koi)"/><ellipse cx="4" cy="-7" rx="7" ry="2.4" transform="rotate(-35 4 -7)" fill="var(--koi)"/><ellipse rx="24" ry="7.5" fill="var(--cream)" stroke="var(--ink)" stroke-width="1.2"/><ellipse cx="9" cy="-1.5" rx="7" ry="4.6" fill="var(--koi2)"/><ellipse cx="-8" cy="2" rx="5" ry="3.6" fill="var(--koi2)"/></g></g><g class="sw2"><g transform="translate(262 44) rotate(172)"><path d="M-18 0Q-26 0-32-7Q-28 0-32 7Q-26 0-18 0Z" fill="var(--koi)"/><ellipse cx="3" cy="6" rx="6" ry="2.2" transform="rotate(35 3 6)" fill="var(--koi)"/><ellipse cx="3" cy="-6" rx="6" ry="2.2" transform="rotate(-35 3 -6)" fill="var(--koi)"/><ellipse rx="21" ry="6.6" fill="var(--koi)" stroke="var(--ink)" stroke-width="1.2"/><ellipse cx="6" cy="1" rx="6" ry="3.6" fill="var(--cream)"/><ellipse cx="-9" cy="-1.5" rx="4" ry="2.8" fill="var(--cream)"/></g></g><g transform="translate(292 16)"><path d="M0 0L16 -4A17 13 0 1 1 15 4Z" fill="var(--pad)" opacity=".85"/><circle cx="-5" cy="-2" r="4" fill="var(--cream)" stroke="var(--koi2)" stroke-width="1.2"/></g><g transform="translate(14 54)"><path d="M0 0L13 -3A14 10 0 1 1 12 3Z" fill="var(--pad)" opacity=".7"/></g></svg>
+ <p class="date" id="rdate"></p>
+ <h1 class="rh"><span id="rrank"></span> <span class="stars" id="rstars"></span></h1>
+ <p id="racc"></p>
+ <p class="msg" id="rmsg"></p>
+ <button class="second" id="rprac0" style="margin-top:10px" hidden>もう一度遊ぶ</button>
+ <div class="notice" id="rgoku" hidden>「むずかしい」で一面以上を取ったので、上級者向けの「極」が選べるようになりました。</div>
+ <h3 id="rarth">今日の一本</h3>
+ <div id="rart"></div>
+ <p class="dim" id="rlynote" style="font-size:14px" hidden>見出しは、叩いて命中した字だけ現れます。伏せ字のままでも記事は開けます。現れた字は次に遊ぶときも残り、練習でも進みます。ゲームに使う見出しは文化・科学・スポーツ・くらしの話題から選び、事件・事故・災害、政治、皇室の見出しは使いません。</p>
+ <pre class="wave" id="rwave"></pre>
+ <div class="row2"><button id="rcopy">結果をコピー</button><button id="rshare">シェア</button></div>
+ <div class="notice" id="rcal" hidden><span id="rcalt"></span><button id="rcalb">次から合わせる</button></div>
+ <ul class="counts" id="rcounts"></ul>
+ <p class="fs" id="rfs"></p>
+ <h3>ゲームの記録</h3>
+ <div class="tide" id="tide2"></div>
+ <p class="streak" id="streak2"></p>
+ <div class="row2"><button class="primary" id="rprac">もう一度遊ぶ</button><button id="rhome">ニュースに戻る</button></div>
+</section>
+
+<div id="toast" role="status" hidden></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- storage ---------- */
+let ST={S:{diff:0,sound:0,offA:0,offS:0,calA:0,calS:0,seen:0,vis:1.2,goku:0},days:{},dev:{fx:'auto',shift:0},arts:{}};
+const LOG=[];
+function save(){try{localStorage.setItem('dtbeat',JSON.stringify(ST))}catch(e){}}
+
+/* ---------- dates: Japan time, new song at 04:00 ---------- */
+const keyAt=(ms)=>new Date(ms+5*3600e3).toISOString().slice(0,10);
+const shiftKey=(k,n)=>{const d=new Date(k+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const today=()=>shiftKey(keyAt(Date.now()),ST.dev.shift);
+const dow=k=>new Date(k+'T00:00:00Z').getUTCDay();
+const fmt=k=>{const [,m,d]=k.split('-');return `${+m}月${+d}日（${'日月火水木金土'[dow(k)]}）`};
+
+/* ---------- song styles (original material) ---------- */
+const STY={
+ chill:{genre:'チル',
+  ch:[{r:38,pc:[2,6,9]},{r:47,pc:[11,2,6]},{r:43,pc:[7,11,2]},{r:45,pc:[9,1,4]}],pool:[62,64,66,69,71,74,76,78,81],
+  rh:{A:[[[0,4],[4,4],[8,8]],[[0,6],[6,2],[8,8]],[[0,4],[4,2],[6,2],[8,4],[12,4]],[[0,8],[8,8]]],
+      C:[[[0,2],[2,2],[4,4],[8,2],[10,2],[12,4]],[[0,3],[3,3],[6,2],[8,8]],[[0,2],[2,2],[4,2],[6,2],[8,4],[12,4]],[[0,4],[4,4],[8,8]]],
+      D:[[[0,16]],[[0,8],[8,8]],[[0,16]],[[0,8],[8,8]]]},
+  dr:{A:{k:[0,10],s:[8],h:'8'},C:{k:[0,6,10],s:[8],h:'16'},bass:'long',arp:'C',as:2},
+  bo:[['triangle',0],['sine',0]],lead:{w:[['triangle',0],['sine',6]],f:2200,g:.16},pg:.045},
+ house:{genre:'ハウス',
+  ch:[{r:41,pc:[5,9,0]},{r:38,pc:[2,5,9]},{r:46,pc:[10,2,5]},{r:48,pc:[0,4,7]}],pool:[65,67,69,72,74,77,79,81,84],
+  rh:{A:[[[0,3],[3,3],[6,2],[8,8]],[[0,2],[2,2],[4,4],[8,4],[12,4]],[[0,3],[3,3],[6,2],[8,4],[12,4]],[[0,4],[4,4],[8,8]]],
+      C:[[[0,2],[2,2],[4,2],[6,2],[8,2],[10,2],[12,4]],[[0,3],[3,3],[6,3],[9,3],[12,4]],[[0,2],[2,2],[4,2],[6,2],[8,2],[10,2],[12,2],[14,2]],[[0,3],[3,3],[6,2],[8,8]]],
+      D:[[[0,8],[8,8]],[[0,12],[12,4]],[[0,8],[8,8]],[[0,16]]]},
+  dr:{A:{k:[0,4,8,12],s:[4,12],h:'off'},C:{k:[0,4,8,12],s:[4,12],h:'off16'},bass:'off',arp:'C',as:1},
+  lead:{w:[['sawtooth',-7],['sawtooth',7]],f:2200,g:.06}},
+ pop:{genre:'ポップ',
+  ch:[{r:45,pc:[9,0,4]},{r:41,pc:[5,9,0]},{r:48,pc:[0,4,7]},{r:43,pc:[7,11,2]}],pool:[69,72,74,76,79,81,84,86,88],
+  rh:{A:[[[0,4],[4,2],[6,2],[8,6],[14,2]],[[0,2],[2,2],[4,4],[10,2],[12,4]],[[0,6],[6,2],[8,4],[12,4]],[[0,4],[4,4],[8,8]]],
+      B:[[[0,2],[2,2],[4,2],[6,2],[8,4],[12,2],[14,2]],[[0,3],[3,3],[6,2],[8,8]],[[0,2],[2,2],[4,2],[6,2],[8,2],[10,2],[12,4]],[[0,4],[4,4],[8,8]]],
+      C:[[[0,3],[3,3],[6,2],[8,2],[10,2],[12,2],[14,2]],[[0,2],[2,2],[4,2],[6,4],[10,3],[13,3]],[[0,3],[3,3],[6,2],[8,2],[10,2],[12,4]],[[0,2],[2,2],[4,4],[8,8]]],
+      D:[[[0,8],[8,8]],[[0,12],[12,4]],[[0,8],[8,8]],[[0,16]]]},
+  dr:{A:{k:[0,4,8,12],s:[4,12],h:'8'},B:{k:[0,4,8,12,[14,.7]],s:[4,12],h:'16'},C:{k:[0,4,8,12],s:[4,12],h:'8o'},bass:'8',arp:'BC',as:1},
+  lead:{w:[['square',0],['sawtooth',8]],f:2600,g:.075}},
+ dnb:{genre:'ドラムンベース',
+  ch:[{r:40,pc:[4,7,11]},{r:48,pc:[0,4,7]},{r:43,pc:[7,11,2]},{r:38,pc:[2,6,9]}],pool:[64,67,69,71,74,76,79,81,83],
+  rh:{A:[[[0,4],[4,4],[8,4],[12,4]],[[0,6],[6,6],[12,4]],[[0,4],[4,4],[8,8]],[[0,8],[8,8]]],
+      B:[[[0,2],[2,2],[4,4],[8,2],[10,2],[12,4]],[[0,3],[3,3],[6,2],[8,8]],[[0,2],[2,2],[4,2],[6,2],[8,4],[12,4]],[[0,4],[4,4],[8,8]]],
+      C:[[[0,2],[2,2],[4,2],[6,2],[8,2],[10,2],[12,2],[14,2]],[[0,3],[3,3],[6,2],[8,2],[10,2],[12,4]],[[0,2],[2,2],[4,2],[6,2],[8,3],[11,3],[14,2]],[[0,2],[2,2],[4,4],[8,8]]],
+      D:[[[0,16]],[[0,16]],[[0,8],[8,8]],[[0,16]]]},
+  dr:{A:{k:[0,10],s:[4,12],h:'8'},B:{k:[0,10],s:[4,12,[15,.5]],h:'16'},C:{k:[0,7,10],s:[4,12],h:'16'},bass:'reese',arp:'BC',as:1},
+  bo:[['sawtooth',-14],['sawtooth',14]],lead:{w:[['square',-6],['sawtooth',6]],f:3200,g:.065}}
+};
+const BPM=[104,112,120,128,140,150,160]; // Sun..Sat
+const KIGO=[['初春','寒の入り','雪晴','冬木立'],['春隣','梅一輪','雪解','薄氷'],['春風','木の芽','花曇','水温む'],['花筏','春の宵','若草','朧月'],['薫風','若葉雨','初夏','青嵐'],['梅雨晴','紫陽花','夏至','蛍火'],['夕凪','夏木立','星祭','風鈴'],['晩夏','遠花火','蝉時雨','夕立'],['秋澄む','月見','虫の音','初嵐'],['秋晴','紅葉狩','鰯雲','夜長'],['小春日和','落葉','初霜','木枯らし'],['霜夜','冬至','柚子湯','冬銀河']];
+const NOTE=['新しい年の朝です。今日もいい一日を。','寒さの底です。指先を温めてからどうぞ。','日差しに春の気配がします。','花の便りが届く季節になりました。','風が心地よい季節です。窓を開けて一曲いかが。','雨の朝は、音なしモードで静かにどうぞ。','夏休みを前に、少し軽めのテンポで。','暑い日が続きます。水分補給をお忘れなく。','夜が長くなってきました。','行楽の秋。移動中の一曲にどうぞ。','朝晩の冷え込みが増してきました。','冷え込む朝です。温かい飲み物をおともにどうぞ。'];
+const ARTS=[
+ {id:'s1',cat:'くらし',t:'冬至のゆず湯、香りを長持ちさせるこつ'},
+ {id:'s2',cat:'科学',t:'冬の星座、今週は夜8時ごろが見ごろ'},
+ {id:'s3',cat:'地域',t:'商店街の古書市、今年は若い出店者が増加'},
+ {id:'s4',cat:'経済',t:'家計のプロに聞く、年末の固定費見直し'},
+ {id:'s5',cat:'教育',t:'高校生が開発、通学路の危険を知らせるアプリ'},
+ {id:'s6',cat:'地域',t:'雪国の駅舎を改装したカフェ、地元の交流拠点に'},
+ {id:'s7',cat:'文化',t:'100年続く町の楽団、最年少は小学4年生'}
+].map(a=>({...a,sample:1}));
+
+/* ---------- news: Asahi Shimbun Digital RSS, no editors in the loop ---------- */
+const FEED_URL='https://www.asahi.com/rss/asahi/newsheadlines.rdf', FEED_SRC='朝日新聞デジタル';
+// file-only hosting: no /rss relay there, only the news.json the Pages workflow writes each morning (?static tries that path locally)
+const STATIC_HOST=/.github.io$/.test(location.hostname)||new URLSearchParams(location.search).has('static');
+const NEWS={items:ARTS,live:false,at:0,err:'',auto:{mode:'normal',why:'ニュース未取得'}};
+// Headlines that should never sit next to a game result.
+const SENS=/死|遺体|殺|刺さ|刺し|銃|爆発|墜落|事故|火災|地震|津波|豪雨|台風|噴火|災害|被害|犠牲|逮捕|容疑|虐待|自殺|行方不明|テロ|戦闘|攻撃|空爆|悲報|訃報|重体|けが/;
+const HEAVY=/死者|犠牲|殺害|殺人|遺体|墜落|爆発|テロ|銃撃|死亡/;
+const HALT=/震度[67６７]|大津波|津波警報|特別警報|噴火警戒レベル[45４５]/;
+const isSens=a=>a.cat==='おくやみ'||SENS.test(a.t);
+function parseFeed(xml){
+ const d=new DOMParser().parseFromString(xml,'application/xml');
+ if(d.querySelector('parsererror'))throw new Error('RSSを読めませんでした');
+ const tx=(el,n)=>{const x=el.getElementsByTagNameNS('*',n)[0];return x?x.textContent.trim():''};
+ return [...d.getElementsByTagNameNS('*','item')].map(it=>{const url=tx(it,'link').replace(/^http:/,'https:');return {id:url,url,t:tx(it,'title'),cat:tx(it,'subject')||'ニュース',date:tx(it,'date')}}).filter(a=>a.t&&a.url);
+}
+function judge24(items){
+ const now=Date.now(), recent=items.filter(a=>!a.date||now-Date.parse(a.date)<24*3600e3);
+ const halt=recent.find(a=>HALT.test(a.t));
+ if(halt)return {mode:'off',why:`災害の見出しを検知：「${halt.t}」`};
+ const heavy=items.slice(0,10).filter(a=>HEAVY.test(a.t)||a.cat==='おくやみ');
+ if(heavy.length>=3)return {mode:'quiet',why:`最新10件のうち重い見出しが${heavy.length}件`};
+ return {mode:'normal',why:`最新10件のうち重い見出しは${heavy.length}件`};
+}
+async function loadNews(){
+ // Each route returns a list of articles; nothing is written to storage on the way. In order: the app
+ // (native fetch) and the same-origin relay at ./rss (serve.js locally, functions/rss.js on a host with
+ // functions). The feed itself is never fetched directly: asahi.com sends no CORS header, so it always fails.
+ // Last, ./news.json: headlines, links, sections and times that the Pages workflow (scripts/fetch-news.mjs)
+ // fetches at 04:00 JST and publishes with the site. Older than 36 hours counts as missing.
+ // If every route fails, the page shows its sample articles.
+ const get=(u,as)=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r[as]()});
+ const tries=[];
+ if(BR?.getNews)tries.push(['app',async()=>parseFeed(await BR.getNews(FEED_URL))]);
+ if(/^https?:$/.test(location.protocol)&&!STATIC_HOST)tries.push(['relay',async()=>parseFeed(await get('./rss','text'))]);
+ if(/^https?:$/.test(location.protocol))tries.push(['daily',async()=>{
+  const j=await get('./news.json','json'), age=Date.now()-Date.parse(j.fetchedAt);
+  if(!(age<36*3600e3))throw new Error('news.json が古い（'+j.fetchedAt+'）');
+  NEWS.fetchedAt=j.fetchedAt;
+  return (j.items||[]).filter(a=>a&&a.t&&/^https:\/\//.test(a.url)).map(a=>({id:a.url,url:a.url,t:String(a.t),cat:a.cat||'ニュース',date:a.date||''}));
+ }]);
+ if(!tries.length){
+  Object.assign(NEWS,{live:false,err:'',trial:true,at:Date.now(),auto:{mode:'normal',why:'試験公開版のため、サンプル記事を表示中'}});
+  track('news_skipped',{host:location.hostname});home();return;
+ }
+ let last='';
+ for(const [via,f] of tries){
+  let items;
+  try{items=await f();if(!items.length)throw new Error('記事が0件')}
+  catch(e){last=`${via}: ${e.message||e}`;continue}
+  Object.assign(NEWS,{items,live:true,at:Date.now(),err:'',via,auto:judge24(items)});
+  track('news_loaded',{via,n:items.length,auto:NEWS.auto.mode});home();return;
+ }
+ Object.assign(NEWS,{live:false,err:last,trial:STATIC_HOST,at:Date.now(),auto:{mode:'normal',why:'ニュースを取得できず、サンプル記事を表示中'}});
+ track('news_failed',{err:last});home();
+}
+const mode=()=>ST.dev.fx==='auto'?NEWS.auto.mode:ST.dev.fx;
+// Articles shown under the result: newest headlines that are safe to place beside a game.
+// Lighter sections first, one article per section, newest first within a section.
+const CAT_W={'文化芸能':0,'サイエンス':0,'スポーツ':1,'ビジネス':1,'国際':2,'政治':2,'社会':3};
+const picks=()=>{
+ const ok=NEWS.items.filter(a=>!isSens(a)).map((a,i)=>({a,i,w:CAT_W[a.cat]??2})).sort((x,y)=>x.w-y.w||x.i-y.i);
+ const out=[],seen=new Set();
+ for(const {a} of ok)if(!seen.has(a.cat)){seen.add(a.cat);out.push(a);if(out.length===3)break}
+ for(const {a} of ok)if(out.length<3&&!out.includes(a))out.push(a);
+ return out.length>=3?out:ARTS.slice(0,3);
+};
+const LY_CAT=/文化|芸能|サイエンス|科学|スポーツ|くらし|ライフ|地域|エンタメ/, LY_NG=/さま|皇|陛下|首相|大臣|政党|選挙|議員|容疑|逮捕|判決|裁判|訴訟|事件|事故|被害/;
+const lyricHeads=()=>{
+ const ok=NEWS.items.filter(a=>!isSens(a)&&LY_CAT.test(a.cat)&&!LY_NG.test(a.t)), out=[], seen=new Set();
+ for(const a of ok)if(!seen.has(a.cat)){seen.add(a.cat);out.push(a);if(out.length===3)break}
+ for(const a of ok)if(out.length<3&&!out.includes(a))out.push(a);
+ return out;
+};
+// Article unlocks: which characters of each headline have been revealed so far. Kept in this browser only.
+// An article opens once every character has been revealed; a changed headline starts over.
+const artKey=a=>a.url||a.id||a.t;
+const nsc=s=>[...String(s).replace(/\s+/g,' ').trim()].filter(c=>c!==' ');
+function artRec(a){
+ const r=ST.arts[artKey(a)], n=nsc(a.t).length;
+ return r&&r.t===a.t&&r.rev.length===n?r:{t:a.t,url:a.url||'',id:a.id||'',cat:a.cat,sample:a.sample?1:0,rev:'0'.repeat(n),seen:Date.now()};
+}
+const isOpen=a=>{const r=ST.arts[artKey(a)];return !!r?.un&&r.t===a.t};
+function pruneArts(){
+ const now=Date.now(), e=Object.entries(ST.arts);
+ for(const [k,r] of e)if(!r.un&&now-(r.seen||0)>14*864e5)delete ST.arts[k];
+ e.filter(([,r])=>r.un).sort((a,b)=>b[1].un-a[1].un).slice(100).forEach(([k])=>delete ST.arts[k]);
+}
+let HOMEU=[], TODAY=[];
+// a headline with its hidden characters as blocks (rev: '1' revealed, '0' hidden)
+const maskT=(t,rev)=>{let j=0;return [...String(t).replace(/\s+/g,' ').trim()].map(c=>c===' '?' ':rev[j++]==='1'?esc(c):'<i class="fuse"></i>').join('')};
+// headlines during play: on for easy and normal, off for hard and above, unless the player chose
+const lyrOn=()=>ST.S.lyr!=null?!!ST.S.lyr:ST.S.diff<2;
+const srcLabel=a=>a.sample?'サンプル記事':FEED_SRC;
+const hhmm=d=>{const t=Date.parse(d);return isNaN(t)?'':new Date(t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tokyo'})};
+// Headlines as lyrics: split a headline into readable chunks (close to bunsetsu) with the browser's
+// Japanese word segmenter, gluing particles, punctuation, counters and one-character words to a neighbour.
+const SEG=window.Intl?.Segmenter?new Intl.Segmenter('ja',{granularity:'word'}):null;
+function chunks(s,max){
+ s=String(s).replace(/\s+/g,' ').trim();
+ const toks=SEG?[...SEG.segment(s)].map(x=>x.segment):(s.match(/[一-龯々〆ヵヶ]+|[ぁ-ゖ]+|[ァ-ヺー]+|[A-Za-z0-9０-９Ａ-Ｚａ-ｚ.,%％]+|\s+|./gu)||[]);
+ const out=[], OPEN=/^[「『（(〈【"“]+$/, CLOSE=/^[、。・…」』）)〉】"”！？!?,.:：;；%％〜~ー―]+$/; let pre='';
+ toks.forEach((k,i)=>{
+  const last=out.length-1, prev=out[last]||'', next=toks[i+1]||'', open=out.length&&!pre&&!/[ 、・。]$/.test(prev);
+  if(/^\s+$/.test(k)){if(out.length)out[last]+=' ';return}
+  if(OPEN.test(k)){pre+=k;return}
+  if(out.length&&!pre&&CLOSE.test(k)){out[last]+=k;return}
+  if(open&&/[0-9０-９]$/.test(prev)&&/^[一-龯ぁ-ゖァ-ヺ]/.test(k)){out[last]+=k;return}   // counters: 84点, 10メートル
+  if(open&&/^[ぁ-ゖー]{1,3}$/.test(k)){out[last]+=k;return}                              // particles, okurigana
+  if([...k].length===1&&/[一-龯々A-Za-z0-9０-９]/.test(k)){
+   if(/^[一-龯々ァ-ヺ0-9０-９]/.test(next)){pre+=k;return}                               // prefix: 小+便器, 初+出場
+   if(open){out[last]+=k;return}                                                        // suffix: 京都+市
+  }
+  out.push(pre+k);pre='';
+ });
+ if(pre){if(out.length)out[out.length-1]+=pre;else out.push(pre)}
+ while(max&&out.length>max){let b=0,bl=1e9;for(let i=0;i<out.length-1;i++){const l=[...out[i]+out[i+1]].length;if(l<bl){bl=l;b=i}}out.splice(b,2,out[b]+out[b+1])}
+ return out;
+}
+// Split the chart into three parts by note count; each part prints one headline. Like setting type, every hit
+// sets the next one or two characters, spread evenly over the part's notes; chunks only decide the line breaks.
+// Chords carry one unit. A part's headline shows from one bar before its first note (or just after the previous part ends).
+function lyrics(notes,heads,sp){
+ const slots=[]; let lt=-9; for(const n of notes){if(n.t-lt>1e-3){slots.push(n);lt=n.t}}
+ const S=heads.slice(0,3).map((h,s)=>{
+  const k=Math.min(3,heads.length), a=Math.floor(slots.length*s/k), b=Math.floor(slots.length*(s+1)/k), len=Math.max(1,b-a);
+  const w=chunks(h.t).map(x=>({x,ch:[...x].map(c=>({c,st:0,at:0}))}));
+  const cs=w.flatMap(x=>x.ch.filter(c=>c.c!==' ')), U=Math.min(len,cs.length), u=[], rec=artRec(h);
+  cs.forEach((c,i)=>{if(rec.rev[i]==='1')c.st=1});
+  for(let k=0;k<U;k++){u.push(cs.slice(Math.floor(k*cs.length/U),Math.floor((k+1)*cs.length/U)));const n=slots[a+Math.floor(k*len/U)];if(n)n.wi=[s,k]}
+  return {h,w,u,cs,rec,t0:slots[a]?.t??0,t1:slots[Math.max(a,b-1)]?.t??0,lay:null};
+ });
+ S.forEach((x,s)=>x.sw=s?Math.max(S[s-1].t1+.4,x.t0-sp.bar):-1e9);
+ return S;
+}
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const fnv=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const padNotes=pcs=>pcs.map(pc=>57+((pc-9+12)%12));
+const ve=x=>Array.isArray(x)?x:[x,1];
+
+const DAY=new Map();
+function day(key){
+ if(DAY.has(key))return DAY.get(key);
+ const seed=fnv('dailytide:'+key) /* seed text kept from the old name so songs stay the same */, R=rng(seed), w=dow(key);
+ const bpm=BPM[w]+Math.floor(R()*5)-2, style=bpm<116?'chill':bpm<134?'house':bpm<155?'pop':'dnb', T=STY[style];
+ const k=Math.floor(R()*7)-3;
+ const rh={};for(const s in T.rh){const b=T.rh[s].slice(0,3);for(let i=2;i>0;i--){const j=Math.floor(R()*(i+1));[b[i],b[j]]=[b[j],b[i]]}rh[s]=[...b,T.rh[s][3]]}
+ const sp={...T,key,style,bpm,seed,rh,ch:T.ch.map(c=>({r:c.r+k,pc:c.pc.map(p=>(p+k+12)%12)})),pool:T.pool.map(p=>p+k)};
+ sp.spb=60/bpm;sp.bar=sp.spb*4;sp.sx=sp.spb/4;
+ const N=Math.ceil(58/sp.bar/4)*4, body=['I4','A8',...(T.rh.B?['B8']:[]),'C8','D4'], used=body.reduce((s,x)=>s+ +x.slice(1),0);
+ sp.form=body.join('')+(N-used>=4?'C'+(N-used):'');
+ sp.F=[];for(const [,c,n] of sp.form.matchAll(/([A-Z])(\d+)/g))for(let i=0;i<+n;i++)sp.F.push(c);
+ sp.bars=sp.F.length;sp.tend=sp.bars*sp.bar;sp.dur=sp.tend+2.8;
+ const m=+key.slice(5,7)-1;
+ sp.name=KIGO[m][Math.floor(R()*4)]; sp.note=NOTE[m];
+ sp.ev=compose(sp); sp.charts=[0,1,2,3].map(d=>chartDay(sp,sp.ev,d));
+ sp.hash=sp.charts.map(c=>fnv(JSON.stringify(c.map(n=>[Math.round(n.t*1000),n.l,Math.round(n.e*1000)]))).toString(16).padStart(8,'0'));
+ DAY.set(key,sp); return sp;
+}
+
+function compose(sp){
+ const {ch,pool,sx,bar,F}=sp, Y=sp.dr, R=rng(sp.seed^0x5bd1e995), P={};
+ for(const k in sp.rh){
+  let i=3; P[k]=[];
+  sp.rh[k].forEach((br,bi)=>br.forEach(([s,l])=>{
+   i=Math.max(0,Math.min(pool.length-1,i+Math.round((R()-.5)*4)));
+   if(s%8===0){let bj=i,bd=99;pool.forEach((p,j)=>{if(ch[bi].pc.includes(((p%12)+12)%12)&&Math.abs(j-i)<bd){bd=Math.abs(j-i);bj=j}});i=bj}
+   P[k].push({bar:bi,s,l,p:pool[i]});
+  }));
+ }
+ const ev={kick:[],snare:[],hat:[],bass:[],lead:[],arp:[],pad:[],crash:[]};
+ let s0=0;
+ for(let b=0;b<sp.bars;b++){
+  const k=F[b], t0=b*bar, c=ch[b%4], pn=padNotes(c.pc), at=s=>t0+s*sx, last=F[b+1]!==k, r=c.r-12;
+  if(b>0&&k!==F[b-1]){s0=b;if(k!=='D')ev.crash.push({t:t0})}
+  ev.pad.push({t:t0,ps:pn,d:bar});
+  if(k==='I'){
+   for(let s=0;s<16;s+=2) ev.hat.push({t:at(s)});
+   if(b-s0>=2){for(let s=0;s<16;s+=4) ev.kick.push({t:at(s),intro:1}); ev.bass.push({t:t0,p:r,d:bar*.95})}
+   if(last) for(let s=8;s<16;s++) ev.snare.push({t:at(s),v:.35+s/24,roll:1});
+  } else if(k==='D'){
+   for(let s=0;s<16;s+=4) ev.hat.push({t:at(s)});
+   ev.bass.push({t:t0,p:r,d:bar*.95});
+   if(last){for(let s=0;s<16;s+=4) ev.kick.push({t:at(s)}); for(let s=0;s<16;s+=(s<8?2:1)) ev.snare.push({t:at(s),v:.3+s/22,roll:1})}
+  } else {
+   const d=Y[k], C=k==='C';
+   d.k.forEach(x=>{const [s,v]=ve(x);ev.kick.push({t:at(s),v})});
+   d.s.forEach(x=>{const [s,v]=ve(x);ev.snare.push({t:at(s),v})});
+   for(let s=0;s<16;s++){
+    if(d.h==='16'||(d.h==='8'&&s%2===0)) ev.hat.push({t:at(s)});
+    else if(d.h==='8o'&&s%2===0) ev.hat.push({t:at(s),o:s%4===2});
+    else if(d.h==='off'&&s%4===2) ev.hat.push({t:at(s),o:true});
+    else if(d.h==='off16') ev.hat.push({t:at(s),o:s%4===2});
+   }
+   if(Y.bass==='8') for(let s=0;s<16;s+=2) ev.bass.push({t:at(s),p:r+(C&&s%4===2?12:0),d:sx*1.7});
+   if(Y.bass==='off') for(let s=2;s<16;s+=4) ev.bass.push({t:at(s),p:r+(C&&s%8===6?12:0),d:sx*1.6});
+   if(Y.bass==='long') ev.bass.push({t:at(0),p:r,d:sx*7.6},{t:at(8),p:r+7,d:sx*7.6});
+   if(Y.bass==='reese') ev.bass.push({t:at(0),p:r,d:sx*9.5},{t:at(10),p:r,d:sx*5.6});
+   if(Y.arp.includes(k)){const ap=[0,1,2,1];for(let s=0,i=0;s<16;s+=Y.as,i++) ev.arp.push({t:at(s),p:pn[ap[i%4]]+12,s,i})}
+  }
+  if(k!=='I') P[k].filter(n=>n.bar===(b-s0)%4).forEach(n=>ev.lead.push({t:at(n.s),p:n.p,l:n.l,s:n.s,k}));
+ }
+ const T=sp.tend, top=pool.filter(p=>((p%12)+12)%12===ch[0].pc[0]).pop()||pool[5];
+ ev.kick.push({t:T}); ev.crash.push({t:T});
+ ev.bass.push({t:T,p:ch[0].r-12,d:1.6}); ev.lead.push({t:T,p:top,l:12,s:0,end:1,k:'E'}); ev.pad.push({t:T,ps:padNotes(ch[0].pc),d:2.2});
+ return ev;
+}
+
+async function renderSong(sp,onp){
+ const ev=sp.ev, sr=44100, oc=new OfflineAudioContext(2,Math.ceil(sr*sp.dur),sr), L=sp.lead;
+ const comp=oc.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; comp.connect(oc.destination);
+ const mix=oc.createGain(); mix.gain.value=.75; mix.connect(comp);
+ const dl=oc.createDelay(1), fb=oc.createGain(), dw=oc.createGain();
+ dl.delayTime.value=sp.spb*.75; fb.gain.value=.3; dw.gain.value=.3; dl.connect(fb).connect(dl); dl.connect(dw).connect(mix);
+ const nb=oc.createBuffer(1,sr,sr), nd=nb.getChannelData(0), NR=rng(sp.seed); for(let i=0;i<sr;i++) nd[i]=NR()*2-1;
+ const mf=m=>440*2**((m-69)/12);
+ const env=(g,t,a,pk,d)=>{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)};
+ const pan=v=>{const p=oc.createStereoPanner();p.pan.value=v;p.connect(mix);return p};
+ const filt=(type,fq,out)=>{const f=oc.createBiquadFilter();f.type=type;f.frequency.value=fq;f.connect(out);return f};
+ let no=0; const noise=(t,pk,d,bus)=>{const s=oc.createBufferSource();s.buffer=nb;const g=oc.createGain();env(g,t,.002,pk,d);s.connect(g).connect(bus);s.start(t,(no++*.137)%.5);s.stop(t+d+.05)};
+ const arpL=pan(-.45), arpR=pan(.45), hatBus=filt('highpass',7500,pan(.25)), snBus=filt('highpass',1800,mix), crBus=filt('highpass',4200,mix);
+ const leadF=filt('lowpass',L.f,mix); leadF.connect(dl);
+ const padF=filt('lowpass',1100,mix);
+ ev.kick.forEach(({t,v=1})=>{const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);env(g,t,.002,.95*v,.32);o.connect(g).connect(mix);o.start(t);o.stop(t+.4)});
+ ev.snare.forEach(({t,v=1})=>{noise(t,.42*v,.16,snBus);const o=oc.createOscillator(),g=oc.createGain();o.type='triangle';o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(140,t+.08);env(g,t,.002,.3*v,.1);o.connect(g).connect(mix);o.start(t);o.stop(t+.15)});
+ ev.hat.forEach(({t,o})=>noise(t,o?.11:.08,o?.2:.04,hatBus));
+ ev.crash.forEach(({t})=>noise(t,.2,1.6,crBus));
+ ev.bass.forEach(({t,p,d})=>{const f=oc.createBiquadFilter(),g=oc.createGain();f.type='lowpass';f.Q.value=5;f.frequency.setValueAtTime(950,t);f.frequency.exponentialRampToValueAtTime(240,t+Math.max(.1,d));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.005);g.gain.setValueAtTime(.3,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);f.connect(g).connect(mix);
+  (sp.bo||[['sawtooth',0]]).forEach(([ty,dt])=>{const o=oc.createOscillator();o.type=ty;o.frequency.value=mf(p);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+d+.02)})});
+ ev.lead.forEach(({t,p,l})=>{const d=l*sp.sx*.9,g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(L.g,t+.012);g.gain.setValueAtTime(L.g*.87,t+d);g.gain.linearRampToValueAtTime(0,t+d+.06);g.connect(leadF);
+  L.w.forEach(([ty,dt])=>{const o=oc.createOscillator();o.type=ty;o.frequency.value=mf(p);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+d+.08)})});
+ ev.arp.forEach(({t,p,i})=>{const o=oc.createOscillator(),g=oc.createGain();o.type='triangle';o.frequency.value=mf(p);env(g,t,.002,.09,.12);o.connect(g).connect(i%2?arpR:arpL);o.start(t);o.stop(t+.15)});
+ ev.pad.forEach(({t,ps,d})=>{const g=oc.createGain(),pg=sp.pg||.03;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pg,t+.25);g.gain.setValueAtTime(pg,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d+.25);g.connect(padF);
+  ps.forEach(p=>[-8,8].forEach(dt=>{const o=oc.createOscillator();o.type='sawtooth';o.frequency.value=mf(p);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+d+.3)}))});
+ for(let s=4;s<sp.dur-1;s+=4) oc.suspend(s).then(()=>{onp(Math.round(s/sp.dur*100));oc.resume()});
+ return oc.startRendering();
+}
+
+/* ---------- charts: 2 lanes (easy), 4 lanes (normal), 4 lanes + holds (hard) ---------- */
+function lanes4(raw){
+ const out=[], busy=[-9,-9,-9,-9]; let pl=1, pp=null, pt=-9;
+ const free=(l,t)=>busy[l]<t-.02;
+ const near=(l,t,skip)=>{for(const d of [0,1,-1,2,-2,3,-3]){const k=l+d;if(k>=0&&k<4&&k!==skip&&free(k,t))return k}return -1};
+ for(const r of raw){
+  let l=pl;
+  if(pp!=null){const d=r.p-pp; if(d>0)l=pl+(d>4?2:1); else if(d<0)l=pl-(d<-4?2:1); else if(r.t-pt<.21)l=pl+(pl<2?1:-1)}
+  if(l>3)l=pl>=3?Math.max(0,2-(l-4)):3; if(l<0)l=pl<=0?Math.min(3,1+(-1-l)):0;
+  l=near(l,r.t,-1); if(l<0)continue;
+  const e=r.hold?r.t+r.hold:0;
+  out.push({t:r.t,l,e}); busy[l]=e||r.t;
+  if(r.dbl){const k=near((l+2)%4,r.t,l); if(k>=0){out.push({t:r.t,l:k,e:0});busy[k]=r.t}}
+  pl=l; pp=r.p; pt=r.t;
+ }
+ return out;
+}
+function lanes2(raw){
+ const ps=raw.map(r=>r.p).sort((a,b)=>a-b), med=ps[Math.floor(ps.length/2)]||70; let alt=0;
+ return raw.map(r=>({t:r.t,l:r.p>med?1:r.p<med?0:(alt^=1),e:0}));
+}
+function chartDay(sp,ev,d){
+ const sx=sp.sx, step=t=>Math.round(t/sx)%16, tail=sp.tend-4*sp.bar-1e-6, raw=[];
+ const hasLead=new Set(ev.lead.map(n=>Math.round(n.t/sx)));
+ ev.lead.forEach(n=>{
+  const s=step(n.t), inTail=n.t>=tail&&!n.end;
+  if(d===0&&s%(inTail?8:4))return;
+  if(d>0&&inTail&&s%4)return;
+  const hold=d>=2&&n.l*sx>=.38?n.l*sx-sx*(n.end?-2:1):0;
+  raw.push({t:n.t,p:n.p,hold,dbl:d>0&&(n.end||(n.k==='C'&&(s===0||(d>=2&&s===8))))});
+ });
+ ev.kick.forEach(k=>{if(k.intro&&(d>0||step(k.t)%8===0))raw.push({t:k.t,p:d===0?(Math.floor(k.t/sp.bar)%2?127:0):60+step(k.t)})});
+ if(d>=2){
+  ev.arp.forEach(a=>{if(a.t<tail&&a.s%4===2&&!hasLead.has(Math.round(a.t/sx)))raw.push({t:a.t,p:a.p-5})});
+  ev.snare.forEach(s=>{if(s.t<tail&&(s.roll?step(s.t)%(d===3?1:2)===0:d===3)&&!hasLead.has(Math.round(s.t/sx)))raw.push({t:s.t,p:62+step(s.t)})});
+ }
+ raw.sort((a,b)=>a.t-b.t);
+ const gap=[.5,.25,1/7,1/9][d]-1e-3, keep=[]; let lt=-9;
+ for(const r of raw){if(r.t-lt>=gap){keep.push(r);lt=r.t}}
+ return d===0?lanes2(keep):lanes4(keep);
+}
+
+/* ---------- app bridge (mocked when absent) ---------- */
+const BR=window.DailyBeatBridge||null;
+function track(n,p={}){LOG.unshift(new Date().toLocaleTimeString('ja-JP')+' '+n+' '+JSON.stringify(p));LOG.length=Math.min(LOG.length,20);try{BR?.track?.(n,p)}catch(e){}$('#log').textContent=LOG.join('\n')}
+function hap(k){try{if(BR?.haptic)BR.haptic(k);else navigator.vibrate?.(k==='light'?8:18)}catch(e){}}
+let tt=0;
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,2600)}
+function openArt(a){track('article_open',{id:a.id,src:a.sample?'sample':'rss'});if(BR?.openArticle)BR.openArticle(a.url||a.id);else if(a.url)window.open(a.url,'_blank','noopener');else toast('アプリではここで記事画面が開きます（デモ）')}
+
+/* ---------- audio ---------- */
+let ac=null;
+function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;ac=new C({latencyHint:'interactive'})}return ac}
+const lat=()=>ac?(ac.outputLatency||ac.baseLatency||0):0;
+function click(t,hi){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=hi?1320:880;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.07)}
+function prepare(sp){
+ if(sp.buf||sp.busy)return; sp.busy=true; sp.pct=0;
+ const t0=performance.now();
+ renderSong(sp,p=>{sp.pct=p;if(cur===sp){startUI();$('#wpct').textContent=`曲を準備中… ${p}%`}}).then(b=>{sp.buf=b;track('song_ready',{ms:Math.round(performance.now()-t0)})}).catch(()=>{sp.err=1}).finally(()=>{sp.busy=false;if(cur===sp){startUI();if(PEND&&sp.buf){const h=PEND.h;PEND=null;begin(h)}}});
+}
+
+/* ---------- screens ---------- */
+const SCR=['#home','#start','#play','#result'];
+function show(id){SCR.forEach(s=>$(s).hidden=s!==id);$(id).scrollTop=0;if(id==='#play')loop()}
+const DN=[['やさしい','2レーン'],['ふつう','4レーン'],['むずかしい','4レーン・長押しあり'],['極','判定きびしめ']];
+const RANKS=[['特ダネ','★★★★'],['一面','★★★'],['中面','★★'],['ベタ記事','★']];
+const rankOf=a=>a>=.9?0:a>=.75?1:a>=.55?2:3;
+const setText=()=>`${DN[ST.S.diff][0]}・${ST.S.sound?'音あり':'音なし'}`;
+
+function streak(k){
+ let n=0, lastMiss=null; const rest=new Set();
+ for(let i=0;i<400;i++){
+  const d=shiftKey(k,-i);
+  if(ST.days[d]?.res){n++;continue}
+  if(i===0)continue;
+  if((lastMiss===null||i-lastMiss>=7)&&ST.days[shiftKey(d,-1)]?.res&&n>0){rest.add(d);lastMiss=i;continue}
+  break;
+ }
+ return {n,rest};
+}
+function tide(el,sel){
+ const k=today(), {n,rest}=streak(k);
+ $(el).innerHTML=[6,5,4,3,2,1,0].map(i=>{const d=shiftKey(k,-i),c=ST.days[d]?.res?'done':rest.has(d)?'rest':i===0?'today':'';return `<div>${'日月火水木金土'[dow(d)]}<i class="${c}" title="${c==='done'?'本番クリア':c==='rest'?'休刊日':''}"></i></div>`}).join('');
+ $(sel).innerHTML=n?`<b>${n}</b> 日連続${rest.size?' · 休刊日 1 回':''}`:'本番を遊ぶと、ここに印がつきます';
+}
+function home(){
+ const k=today(), sp=day(k), r=ST.days[k];
+ $('#hdate').textContent=`${+k.slice(5,7)}.${+k.slice(8)} ${['SUN','MON','TUE','WED','THU','FRI','SAT'][dow(k)]}`;
+ const off=mode()==='off';
+ $('#home').style.setProperty('--spb',sp.spb.toFixed(3)+'s');
+ $('#home').classList.toggle('calm',off||mode()==='quiet');
+ const gt=$('#gtitle'); gt.textContent=off?'今日はお休みです':sp.name; gt.className=off?'off':[...sp.name].length>=4?'long':'';
+ $('.bubble').hidden=off;
+ if(off)$('#gsub').textContent='大きな災害などのニュースが出ているため、本日はゲームをお休みしています。';
+ else $('#gsub').innerHTML=`<span>#${STY[sp.style].genre}</span><span class="num">${sp.bpm} BPM</span><span>約1分</span>${mode()==='quiet'?'<span class="dash">演出は控えめ</span>':''}`;
+ const quick=ST.S.seen&&!r?.st, again=!!r?.st;
+ $('#gopen').innerHTML=`${again?'もう一度遊ぶ':'ゲームをはじめる'}<span class="play" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 2.5L13 8L4 13.5Z"/></svg></span>`;
+ $('#gopen').disabled=off;
+ $('#gset').textContent=r?.res?`本番 ${RANKS[r.res.r][0]}${r.best?` · ベスト ${RANKS[r.best.r][0]}`:''} · ${setText()}`:quick||again?setText():'はじめての方は練習から';
+ $('#gres').hidden=!r?.res;
+ $('#gchange').hidden=!(quick||again);
+ tide('#tide1','#streak1');
+ // today's headlines: an unplayed word is one rounded bar; once played, revealed letters show and the row opens the article
+ const td=lyricHeads(); TODAY=td; let got=0,tot=0;
+ const hlHTML=(t,rev)=>{let j=0;return String(t).replace(/\s+/g,' ').trim().split(' ').map(w=>{const cs=[...w],rv=rev.slice(j,j+cs.length);j+=cs.length;if(rv.includes('1'))return cs.map((c,i)=>rv[i]==='1'?esc(c):'<i class="fuse"></i>').join('');const out=[];for(let p=0;p<cs.length;p+=7)out.push(`<i class="bar" style="width:${(Math.min(7,cs.length-p)*.9).toFixed(2)}em"></i>`);return out.join('')}).join(' ')};
+ $('#today').innerHTML=!NEWS.at?'<p class="dim" style="font-size:13px">ニュースを読み込んでいます…</p>':td.length?td.map((a,i)=>{
+  const played=ST.arts[artKey(a)]?.t===a.t, rec=artRec(a), n=rec.rev.length, g=[...rec.rev].filter(c=>c==='1').length; got+=g; tot+=n;
+  const inner=`<span class="ctag">${esc(a.cat)}</span><span><span class="hl">${hlHTML(a.t,rec.rev)}</span>${played?`<small>${g===n?'そろいました':`あと${n-g}字`} · <span class="open">記事を読む →</span></small>`:''}</span>`;
+  return played?`<button class="trow" data-t="${i}" aria-label="${i+1}本目の記事を読む（${n}字中${g}字が現れています）">${inner}</button>`:`<div class="trow" aria-label="${i+1}本目の見出し（${n}字、まだ伏せ字）">${inner}</div>`;
+ }).join(''):'<p class="dim" style="font-size:13px">今日はゲームに使える見出しがありません。</p>';
+ $('#tdn').textContent=td.length?`叩くと字が現れる · ${got}/${tot}字${NEWS.live?'':'（サンプル）'}`:'';
+ // played articles from earlier days (today's are listed above)
+ const tk=new Set(td.map(artKey)), md2=ms=>new Date(ms).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'});
+ HOMEU=Object.entries(ST.arts).filter(([key])=>!tk.has(key)).map(([,v])=>v).sort((x,y)=>(y.seen||0)-(x.seen||0)).slice(0,30);
+ $('#feed').innerHTML=HOMEU.length?HOMEU.map((r,i)=>{const g=[...r.rev].filter(c=>c==='1').length;return `<button class="acard" data-u="${i}"><b>${r.un?esc(r.t):maskT(r.t,r.rev)}</b><small><span>${esc(r.cat)} · ${r.un?`${md2(r.un)}にそろった`:`あと${r.rev.length-g}字`}${r.sample?' · サンプル記事':''}</span><span class="open">記事を読む →</span></small></button>`}).join(''):'<p class="dim" style="font-size:13px">まだありません。これまでに遊んだ見出しがここに並び、伏せ字のままでも記事を開けます。</p>';
+ if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='ニュース×音ゲーのデモ画面です。見出しは朝日新聞デジタルのRSSから毎朝4時に取得しています。'; else if(NEWS.trial)$('#demo').textContent='ニュース×音ゲーのデモ画面です（試験公開版）。いまはサンプル記事を出しています。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
+ $('#dhash').textContent=sp.hash.join(' / ');
+}
+let cur=null, curKey=null, PEND=null;
+function openStart(k){curKey=k||today();cur=day(curKey);if(ST.S.sound)prepare(cur);startUI();show('#start');track('start_view',{day:curKey})}
+function startUI(){
+ const sp=cur, k=curKey, isToday=k===today(), r=ST.days[k], first=!ST.S.seen;
+ if(ST.S.diff===3&&!ST.S.goku)ST.S.diff=2;
+ $('#sdate').textContent=fmt(k)+(isToday?' の一曲':' の曲（練習）');
+ $('#stitle').textContent=`「${sp.name}」`;
+ $('#smeta').textContent=`${STY[sp.style].genre} · ${sp.bpm} BPM · 約1分`;
+ $('#snote').innerHTML=`${esc(sp.note)}<small>季節のひとこと（自動）</small>`;
+ $('#diffs').innerHTML=DN.slice(0,ST.S.goku?4:3).map(([a,b],i)=>`<button data-d="${i}" aria-pressed="${ST.S.diff===i}">${a}<small>${b}</small></button>`).join('');
+ $('#snd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.s===ST.S.sound));
+ const wait=ST.S.sound&&!sp.buf, can=isToday&&!r?.st&&mode()!=='off';
+ const go=$('#go'), pr=$('#prac');
+ go.hidden=!isToday||!!r?.st;
+ go.disabled=!can;
+ go.textContent='本番をはじめる';
+ pr.textContent=first?'まず練習する（おすすめ）':isToday&&r?.st?'もう一度遊ぶ':'練習する';
+ pr.className=first||r?.st||!isToday?'primary':'second';
+ go.className=first?'second':'primary';
+ $('#gobox').prepend(first?pr:go); $('#gobox').insertBefore(first?go:pr,$('#ghint'));
+ go.style.marginTop=pr.style.marginTop='';
+ (first?go:pr).style.marginTop='10px';
+ $('#ghint').textContent=(!isToday?'過去の曲は練習として遊べます。':r?.res?`今日の本番は終わりました（${RANKS[r.res.r][0]}${r.best?`、ベスト ${RANKS[r.best.r][0]}`:''}）。このあとは何度でも遊べて、叩いた字は見出しに残ります。`:r?.st?'今日の本番は終わりました。このあとは何度でも遊べます。':'本番は1日1回。最初のひとつが線に届くまでは、やめても回数に数えません。翌朝4時まで参加できます。')+(wait?` 曲を準備中… ${sp.pct||0}%`:'');
+ $('#vis').value=ST.S.vis; $('#visv').textContent=ST.S.vis.toFixed(1)+'秒';
+ $('#lyr').checked=lyrOn();
+ const t=today();
+ $('#past').innerHTML=[0,1,2,3,4,5,6].map(i=>{const d=shiftKey(t,-i),s=day(d);return `<button data-k="${d}" aria-pressed="${d===k}">${i?fmt(d).replace(/（.）/,''):'今日'}<br><small>${esc(s.name)}</small></button>`}).join('')+'<button disabled>それより前<br><small>会員限定</small></button>';
+}
+
+const median=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
+
+/* ---------- game ---------- */
+const cv=$('#cv'), cx=cv.getContext('2d');
+let G=null, W=0,H=0,dpr=1, C={}, bgc=null, raf=0;
+const FINE=matchMedia('(pointer:fine)');
+const KEY2={KeyD:0,KeyF:0,ArrowLeft:0,KeyJ:1,KeyK:1,ArrowRight:1}, KEY4={KeyD:0,KeyF:1,KeyJ:2,KeyK:3,ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3};
+
+function begin(honban){
+ const sp=cur, d=ST.S.diff, snd=!!ST.S.sound;
+ if(honban&&(ST.days[curKey]?.st||curKey!==today()||mode()==='off'))honban=false;
+ if(snd){ctx();ac.resume().catch(()=>{})}
+ if(snd&&!sp.buf){
+  PEND={h:honban}; prepare(sp); G=null;
+  $('#wpct').textContent=`曲を準備中… ${sp.pct||0}%`; $('#wov').hidden=false; $('#pov').hidden=true; show('#play'); resize(); return;
+ }
+ PEND=null; $('#wov').hidden=true;
+ const notes=sp.charts[d].map(n=>({...n})), N=d===0?2:4, lanes=Array.from({length:N},()=>[]);
+ notes.forEach(n=>lanes[n.l].push(n));
+ const lead=4*sp.spb, w=d===0?1.3:1, W=d===3?{P:.025,G:.05,B:.08}:{P:.05*w,G:.09*w,B:.13*w};
+ G={sp,d,N,snd,honban,again:!honban&&curKey===today()&&!!ST.days[curKey]?.st,notes,lanes,idx:Array(N).fill(0),hold:Array(N).fill(null),down:Array(N).fill(0),fl:Array(N).fill(0),W,
+  th:pickStage(),first:notes.length?notes[0].t:0,counted:false,vis:ST.S.vis,heads:lyricHeads(),show:lyrOn(),ly:null,lyTop:1e9,
+  total:notes.reduce((s,n)=>s+(n.e?2:1),0),end:notes.reduce((m,n)=>Math.max(m,n.e||n.t),0)+1.6,
+  cnt:{P:0,G:0,B:0,M:0},fs:{f:0,s:0},combo:0,pts:0,seg:Array.from({length:8},()=>({n:0,p:0})),deltas:[],fx:[],jd:null,over:false,paused:false,cd:0,quiet:mode()==='quiet'};
+ if(G.heads.length)G.ly=lyrics(notes,G.heads,sp);
+ ST.lastTh=G.th;
+ if(snd){const st=ac.currentTime+.15+lead;G.src=ac.createBufferSource();G.src.buffer=sp.buf;G.src.connect(ac.destination);G.src.start(st);G.startAt=st;for(let i=0;i<4;i++)click(st-lead+i*sp.spb,i===0)}
+ else G.t0=performance.now()/1000+lead+.15;
+ track('play_start',{honban,diff:d,sound:snd,day:curKey,stage:G.th});
+ $('#pov').hidden=true; show('#play'); resize();
+}
+const clock=()=>G.snd?ac.currentTime-G.startAt-lat()-ST.S.offA:performance.now()/1000-G.t0-ST.S.offS;
+const inT=e=>clock()-Math.min(.1,Math.max(0,(performance.now()-e.timeStamp)/1000));
+function judge(r,l,n,delta){
+ G.cnt[r]++;
+ const v={P:1,G:.7,B:.3,M:0}[r];
+ if(r==='M')G.combo=0; else {G.combo++;G.pts+=v;G.fx.push({l,t:performance.now()/1000,r});if(!G.snd)hap('light')}
+ const s=G.seg[Math.min(7,Math.max(0,Math.floor(n.t/G.sp.tend*8)))]; s.n++; s.p+=v;
+ if(delta!=null&&r!=='M'){G.deltas.push(delta);if(r!=='P'){if(delta<0)G.fs.f++;else G.fs.s++}}
+ G.jd={r,t:performance.now()/1000};
+ if(n.wi&&G.ly&&r!=='M'){const u=G.ly[n.wi[0]].u[n.wi[1]],at=performance.now()/1000;u?.forEach(c=>{if(!c.st){c.st=1;c.at=at}})}
+}
+function press(l,e){
+ if(!G||G.paused||G.over)return;
+ G.down[l]++;G.fl[l]=1; if(G.down[l]>1)return;
+ const t=inT(e), n=G.lanes[l][G.idx[l]]; if(!n||G.hold[l])return;
+ const dd=t-n.t, a=Math.abs(dd);
+ if(a<=G.W.B){judge(a<=G.W.P?'P':a<=G.W.G?'G':'B',l,n,dd);if(n.e)G.hold[l]=n;else G.idx[l]++}
+}
+function release(l,e){
+ if(!G||G.over)return;
+ G.down[l]=Math.max(0,G.down[l]-1); if(G.down[l]||G.paused)return;
+ const n=G.hold[l]; if(!n)return;
+ judge(inT(e)<n.e-.12?'M':'P',l,n,null); G.hold[l]=null; G.idx[l]++;
+}
+function update(t){
+ if(G.honban&&!G.counted&&t>=G.first-.2){G.counted=true;const r=ST.days[curKey]||{};r.st=1;r.sat=Date.now();ST.days[curKey]=r;save()}
+ for(let l=0;l<G.N;l++){
+  const h=G.hold[l]; if(h&&t>=h.e){judge('P',l,h,null);G.hold[l]=null;G.idx[l]++}
+  let n; while((n=G.lanes[l][G.idx[l]])&&!G.hold[l]&&t-n.t>G.W.B){judge('M',l,n,null);if(n.e)judge('M',l,n,null);G.idx[l]++}
+ }
+ if(t>G.end)finish(false);
+}
+function pause(){
+ if(!G||G.over||G.paused)return;
+ G.paused=true; G.pz=performance.now(); G.ft=clock(); G.down.fill(0);
+ if(G.snd)ac.suspend();
+ const r=ST.days[curKey], free=G.honban&&!G.counted, retry=G.honban&&G.counted&&G.ft<G.first+8&&!r?.rt;
+ $('#pnote').textContent=!G.honban?(G.again?'もう一度遊んでいます。やめても本番の記録は変わりません。':'練習中です。'):free?'まだ本番の回数には数えていません。やめても大丈夫です。':retry?'いまやめると、本番を1回だけやり直せます。':'本番中です。やめると、ここまでの結果で記録されます。';
+ $('#pov').hidden=false; $('#resume').focus();
+}
+function resume(){$('#pov').hidden=true;G.cd=performance.now()+G.sp.spb*3000}
+function stopAudio(){try{G.src?.stop()}catch(e){} if(G.snd&&ac.state==='suspended')ac.resume()}
+function quit(){
+ const t=G.ft, r=ST.days[curKey];
+ if(G.honban&&!G.counted){stopAudio();track('play_cancel',{});G=null;openStart(curKey);return}
+ if(G.honban&&t<G.first+8&&!r?.rt){r.st=0;r.rt=1;save();stopAudio();track('play_abort',{t:Math.round(t)});G=null;toast('本番はもう1回だけやり直せます');openStart(curKey);return}
+ if(G.honban){if(G.snd)ac.resume();finish(true);return}
+ stopAudio(); track('play_quit',{t:Math.round(t)}); G=null; openStart(curKey);
+}
+function finish(aborted){
+ if(G.over)return; G.over=true;
+ try{G.src?.stop()}catch(e){}
+ const acc=G.pts/G.total, r=rankOf(acc), wave=G.seg.map(s=>'▁▂▃▄▅▆▇'[s.n?Math.min(6,Math.round(s.p/s.n*6)):0]).join('');
+ const avg=G.deltas.length?G.deltas.reduce((a,b)=>a+b,0)/G.deltas.length:0;
+ const res={r,acc:Math.round(acc*1000)/10,d:G.d,wave,snd:G.snd,cnt:G.cnt,fs:G.fs,avg:Math.round(avg*1000),th:G.th};
+ let best=false;
+ if(G.honban){const rec=ST.days[curKey]||{};rec.st=1;rec.res=res;ST.days[curKey]=rec}
+ else if(!aborted&&ST.days[curKey]?.res){const rec=ST.days[curKey];if(res.acc>(rec.best||rec.res).acc){rec.best=res;best=true}}
+ const unlock=G.d===2&&r<=1&&!ST.S.goku; if(unlock)ST.S.goku=1;
+ const opened=[];
+ if(G.ly){const now=Date.now();G.ly.forEach(L=>{const rec=L.rec;rec.rev=L.cs.map(c=>c.st?'1':'0').join('');rec.seen=now;if(!rec.un&&!rec.rev.includes('0')){rec.un=now;opened.push(L.h);track('article_unlock',{id:artKey(L.h)})}ST.arts[artKey(L.h)]=rec});pruneArts()}
+ ST.S.seen=1; save();
+ const lc=G.ly?G.ly.flatMap(x=>x.u.flat()):[];
+ track('play_end',{honban:G.honban,aborted,acc:res.acc,rank:RANKS[r][0],fast:G.fs.f,slow:G.fs.s,...(G.ly?{chars:lc.length,hit:lc.filter(c=>c.at).length}:{})});
+ const md=G.deltas.length>=12?median(G.deltas):0;
+ const heads=G.heads, ly=!!G.ly;
+ setTimeout(()=>{result(res,G.honban,md,unlock,heads,ly);if(opened.length)toast(`見出しがそろいました（${opened.length}本）`);else if(best)toast(`今日のベストを更新しました（${RANKS[res.r][0]}）`)},aborted?100:700);
+}
+function shareText(res,k){return `Daily Beat ${+k.slice(5,7)}/${+k.slice(8)}「${day(k).name}」${DN[res.d][0]}\n${RANKS[res.r][0]} ${RANKS[res.r][1]}\n${res.wave}`}
+let LAST=null;
+function result(res,honban,md,unlock,heads,ly){
+ const k=curKey, sp=day(k), low=res.acc<30; LAST={res,k};
+ $('#rkind').textContent=(honban?'本番の結果':ST.days[k]?.st&&k===today()?'もう一度の結果':'練習の結果')+' · '+DN[res.d][0]+(res.snd?'':' · 音なし')+(TH[res.th]?' · '+TH[res.th].name:'');
+ $('#rdate').textContent=fmt(k);
+ $('#rrank').textContent=RANKS[res.r][0]; $('#rstars').textContent=RANKS[res.r][1];
+ $('#racc').textContent=`正確さ ${res.acc}%`+(mode()!=='quiet'&&res.cnt.M===0?' · ミスなし':'');
+ const p=res.cnt.P;
+ $('#rmsg').textContent=low?(p?`◎ぴったりが ${p} 回ありました。最初はみんなここから。もう一度いかがですか。`:'最初はみんなここから。もう一度遊んで、落ちてくるものが線に重なる瞬間をつかんでみましょう。'):p?`◎ぴったり ${p} 回。`+(res.r===0?'特ダネ級の出来です。':res.r===1?'一面を飾る出来です。':'何度でも遊べます。'):'';
+ $('#rprac0').hidden=!low;
+ $('#rgoku').hidden=!unlock;
+ $('#rwave').textContent=res.wave; $('#rwave').setAttribute('aria-label','曲を8つに分けた区間ごとの正確さ');
+ $('#rcounts').innerHTML=[['P','◎','ぴったり'],['G','○','よい'],['B','△','おしい'],['M','×','ミス']].map(([c,s,w])=>`<li class="${c==='M'?'m':''}"><b>${res.cnt[c]}</b>${s} ${w}</li>`).join('');
+ const fs=res.fs||{f:0,s:0};
+ $('#rfs').textContent=res.cnt.P+res.cnt.G+res.cnt.B?`FAST ${fs.f} · SLOW ${fs.s} · 平均のずれ ${res.avg>0?'+':''}${res.avg||0}ms（◎以外を早い・遅いで数えています）`:'';
+ const show2=Math.abs(md)>.035;
+ $('#rcal').hidden=!show2;
+ if(show2){$('#rcalt').textContent=`全体に少し${md>0?'遅め':'早め'}に叩いているようです（約${Math.round(Math.abs(md)*1000)}ms）。`;$('#rcalb').onclick=()=>{if(res.snd)ST.S.offA+=md;else ST.S.offS+=md;save();$('#rcal').hidden=true;toast('次のプレイから合わせます');track('calib_auto',{ms:Math.round(md*1000)})}}
+ const arts=heads?.length?heads:picks(), [a,...o]=arts; LAST.arts=arts;
+ $('#rlynote').hidden=!ly;
+ if(ly){
+  const nOpen=arts.filter(isOpen).length;
+  $('#rarth').textContent=`今日の見出し（${arts.length}本中 ${nOpen}本がそろいました）`;
+  $('#rart').innerHTML=arts.map((x,i)=>{
+   if(isOpen(x))return `<button class="art" data-r="${i}"><b style="font-size:20px;line-height:1.5">${esc(x.t)}</b><small>${i+1}本目 · ${esc(x.cat)} · 見出しがそろいました · <span class="open">記事を読む →</span></small></button>`;
+   const rev=artRec(x).rev, got=[...rev].filter(c=>c==='1').length;
+   return `<button class="art" data-r="${i}" aria-label="${i+1}本目の記事を読む（見出しは${rev.length}字中${got}字が現れています）"><b style="font-size:20px;line-height:1.5">${maskT(x.t,rev)}</b><small>${i+1}本目 · ${esc(x.cat)} · ${got}/${rev.length}字 · <span class="open">記事を読む →</span></small></button>`;
+  }).join('');
+ } else if(!heads?.length&&heads){$('#rarth').textContent='今日の見出し';$('#rart').innerHTML='<p class="dim">今日はゲームに使える見出しがありませんでした。</p>'}
+ else $('#rart').innerHTML=`<button class="art big" data-r="0"><b>${esc(a.t)}</b><small>${esc(a.cat)} · ${srcLabel(a)}</small></button>`+o.map((x,i)=>`<button class="art" data-r="${i+1}"><b style="font-size:16px">${esc(x.t)}</b><small>${esc(x.cat)} · ${srcLabel(x)}</small></button>`).join('');
+ tide('#tide2','#streak2');
+ show('#result');
+}
+
+/* ---------- drawing ---------- */
+function colors(){
+ const p=document.createElement('i');document.body.appendChild(p);
+ for(const k of ['paper','ink','shu','hit','ai','dim','koi','koi2','cream','pad']){p.style.color=`var(--${k})`;C[k]=getComputedStyle(p).color}
+ p.remove(); bgc=null;
+}
+const al=(c,a)=>c.replace('rgb(','rgba(').replace(')',`,${a})`);
+function resize(){
+ const r=cv.getBoundingClientRect(); if(!r.width)return;
+ dpr=Math.min(1.5,devicePixelRatio||1); W=r.width; H=r.height;
+ cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); bgc=null;
+}
+const ro=new ResizeObserver(resize); ro.observe(cv);
+function koi(c,x,y,a,len){
+ c.save();c.translate(x,y);c.rotate(a);c.beginPath();c.ellipse(0,0,len*.5,len*.15,0,0,7);c.fill();
+ c.beginPath();c.moveTo(-len*.45,0);c.quadraticCurveTo(-len*.65,0,-len*.8,-len*.16);c.quadraticCurveTo(-len*.7,0,-len*.8,len*.16);c.quadraticCurveTo(-len*.65,0,-len*.45,0);c.fill();
+ c.beginPath();c.ellipse(len*.1,len*.15,len*.13,len*.05,.6,0,7);c.ellipse(len*.1,-len*.15,len*.13,len*.05,-.6,0,7);c.fill();c.restore();
+}
+const HEAD=60;
+function bg(N){
+ const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(dpr,dpr);
+ const x0=12,F=W-24,lw=F/N;
+ c.fillStyle=C.paper;c.fillRect(0,0,W,H);
+ c.fillStyle=al(C.ink,.045);for(let l=1;l<N;l+=2)c.fillRect(x0+l*lw,HEAD,lw,H-HEAD);
+ c.strokeStyle=al(C.ink,.12);c.lineWidth=1;c.beginPath();for(let l=0;l<=N;l++){const x=Math.round(x0+l*lw)+.5;c.moveTo(x,HEAD);c.lineTo(x,H)}c.stroke();
+ c.fillStyle=C.ink;c.fillRect(0,HEAD-1,W,1);
+ o.N=N; return o;
+}
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+/* stages: the same chart drawn as koi, shooting stars, a waterfall or metal type. One is picked at random each play. */
+const rgb=(r,g,b)=>`rgb(${r}, ${g}, ${b})`;
+function offc(){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(dpr,dpr);return [o,c]}
+const geo=N=>{const x0=12,F=W-24;return {x0,F,lw:F/N,jy:Math.round(H*.7)}};
+function spark(c,x,y,r){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.27,y-r*.27);c.lineTo(x+r,y);c.lineTo(x+r*.27,y+r*.27);c.lineTo(x,y+r);c.lineTo(x-r*.27,y+r*.27);c.lineTo(x-r,y);c.lineTo(x-r*.27,y-r*.27);c.closePath();c.fill()}
+function headRule(c,K){c.fillStyle=al(K.ink,.25);c.fillRect(0,HEAD-1,W,1)}
+const TH={
+ koi:{name:'鯉'},
+ star:{name:'流れ星',
+  pal:{paper:rgb(11,19,48),ink:rgb(238,241,250),dim:rgb(168,180,212),hit:rgb(255,214,102),ai:rgb(150,196,255)},
+  panel:{bg:'rgba(18,29,68,.94)',ink:rgb(255,246,218),dim:rgb(178,188,216),done:rgb(255,214,102),hid:'rgba(255,214,102,.36)'},
+  bg(N,K){
+   const [o,c]=offc(),{x0,lw,jy}=geo(N),r=rng(11);
+   c.fillStyle=K.paper;c.fillRect(0,0,W,H);
+   c.fillStyle='rgba(201,211,242,.7)';for(let i=0;i<46;i++){c.beginPath();c.arc(r()*W,HEAD+r()*(jy-HEAD),r()*1.2+.4,0,7);c.fill()}
+   c.strokeStyle='rgba(70,92,156,.45)';c.lineWidth=1;c.beginPath();for(let l=0;l<=N;l++){const x=Math.round(x0+l*lw)+.5;c.moveTo(x,HEAD);c.lineTo(x,jy)}c.stroke();
+   c.fillStyle=rgb(7,12,32);c.beginPath();c.moveTo(0,jy+30);c.quadraticCurveTo(W/2,jy+6,W,jy+30);c.lineTo(W,H);c.lineTo(0,H);c.fill();
+   [[.05,18,20],[.13,10,28],[.68,22,22],[.76,8,32],[.87,24,14]].forEach(([fx,w,h])=>c.fillRect(W*fx,jy+30-h,w,h+4));
+   c.fillStyle='rgba(255,215,122,.8)';[[.05,4],[.68,5],[.68,13]].forEach(([fx,d])=>c.fillRect(W*fx+d,jy+18,3,3));
+   headRule(c,K); return o;
+  },
+  deco(E,R){const{c,x0,lw,jy,N,K}=E;c.strokeStyle=al(K.hit,.45);c.lineWidth=1.5;for(let l=0;l<N;l++){c.beginPath();c.arc(x0+l*lw+lw/2,jy,R*.8,0,7);c.stroke()}},
+  note(E,x,y,r){const{c,K}=E,g=c.createLinearGradient(0,y-r*2.6,0,y);g.addColorStop(0,al(K.hit,0));g.addColorStop(1,al(K.hit,.8));
+   c.fillStyle=g;c.beginPath();c.moveTo(x-r*.28,y);c.lineTo(x,y-r*2.6);c.lineTo(x+r*.28,y);c.fill();
+   c.fillStyle=K.hit;spark(c,x,y,r*1.05);c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.beginPath();c.arc(x,y,r*.5,0,7);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,r*.16,0,7);c.fill()},
+  fx(E,f,p,x){const{c,jy,K,lw}=E;c.strokeStyle=al(f.r==='P'?K.hit:K.ai,.85*(1-p));c.lineWidth=2.5;c.beginPath();c.arc(x,jy,lw*(.2+p*.35),0,7);c.stroke();if(p<.5){c.fillStyle=al(K.hit,.9*(1-p*2));spark(c,x,jy,lw*(.3-p*.3))}}
+ },
+ taki:{name:'滝',
+  pal:{paper:rgb(14,34,41),ink:rgb(234,244,246),dim:rgb(160,192,200),hit:rgb(160,232,244),ai:rgb(110,200,222)},
+  panel:{bg:'rgba(242,238,227,.96)',ink:rgb(23,41,46),dim:rgb(74,94,99),done:rgb(26,104,124),hid:'rgba(23,41,46,.3)'},
+  bg(N,K){
+   const [o,c]=offc(),{x0,lw,jy}=geo(N);
+   c.fillStyle=K.paper;c.fillRect(0,0,W,H);
+   c.fillStyle=rgb(8,20,25);
+   c.beginPath();c.moveTo(0,HEAD);c.lineTo(x0+4,HEAD);c.lineTo(x0-2,HEAD+(jy-HEAD)*.4);c.lineTo(x0+5,jy-20);c.lineTo(0,jy);c.fill();
+   c.beginPath();c.moveTo(W,HEAD);c.lineTo(W-x0-4,HEAD);c.lineTo(W-x0+2,HEAD+(jy-HEAD)*.5);c.lineTo(W-x0-5,jy-30);c.lineTo(W,jy);c.fill();
+   for(let l=0;l<N;l++){const g=c.createLinearGradient(0,HEAD,0,jy);g.addColorStop(0,'rgba(191,230,239,.04)');g.addColorStop(1,'rgba(191,230,239,.15)');c.fillStyle=g;c.fillRect(x0+l*lw+lw*.1,HEAD,lw*.8,jy-HEAD)}
+   c.fillStyle=rgb(10,42,51);c.fillRect(0,jy,W,H-jy);
+   headRule(c,K); return o;
+  },
+  back(E){const{c,x0,lw,jy,N,rt,H,W}=E,T=RM.matches?0:rt;
+   c.strokeStyle='rgba(221,243,248,.14)';c.lineWidth=1.2;c.setLineDash([22,16]);c.lineDashOffset=-T*140;c.beginPath();
+   for(let l=0;l<N;l++)for(const f of [.25,.75]){const x=Math.round(x0+l*lw+lw*f)+.5;c.moveTo(x,HEAD);c.lineTo(x,jy)}
+   c.stroke();c.setLineDash([]);
+   c.strokeStyle='rgba(120,180,195,.35)';c.beginPath();[[.12,28],[.45,44],[.68,66]].forEach(([a,d])=>{const y=jy+d+Math.sin(T*1.3+d)*3;if(y<H-4){c.moveTo(W*a,y);c.lineTo(W*(a+.18),y)}});c.stroke()},
+  deco(E){const{c,x0,lw,jy,N,K}=E;c.strokeStyle=al(K.hit,.5);c.lineWidth=1.5;for(let l=0;l<N;l++){c.beginPath();c.ellipse(x0+l*lw+lw/2,jy,lw*.3,lw*.09,0,0,7);c.stroke()}},
+  note(E,x,y,r){const{c}=E,w=Math.min(E.lw*.74,r*2.7),h=r*.95;
+   c.fillStyle=rgb(244,251,253);c.strokeStyle=rgb(28,104,124);c.lineWidth=2.5;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill();c.stroke();
+   c.fillStyle='rgba(244,251,253,.8)';c.beginPath();c.arc(x-w*.22,y-h*.95,2,0,7);c.fill();c.beginPath();c.arc(x+w*.18,y-h*1.1,1.6,0,7);c.fill()}
+ },
+ katsuji:{name:'活字',
+  pal:{paper:rgb(30,27,24),ink:rgb(242,237,225),dim:rgb(194,184,166),hit:rgb(240,200,96),ai:rgb(206,212,218)},
+  panel:{bg:rgb(242,237,225),ink:rgb(22,20,18),dim:rgb(79,73,64),done:rgb(138,100,16),hid:rgb(22,20,18),geta:1},
+  bg(N,K){
+   const [o,c]=offc(),{x0,F,lw,jy}=geo(N),q=lw/2;
+   c.fillStyle=K.paper;c.fillRect(0,0,W,H);
+   c.strokeStyle='rgba(255,240,210,.06)';c.lineWidth=1;c.beginPath();
+   for(let x=x0;x<=x0+F+1;x+=q){c.moveTo(Math.round(x)+.5,HEAD);c.lineTo(Math.round(x)+.5,jy)}
+   for(let y=HEAD+q;y<jy;y+=q){c.moveTo(x0,Math.round(y)+.5);c.lineTo(x0+F,Math.round(y)+.5)}c.stroke();
+   c.strokeStyle='rgba(255,240,210,.18)';c.beginPath();for(let l=0;l<=N;l++){const x=Math.round(x0+l*lw)+.5;c.moveTo(x,HEAD);c.lineTo(x,jy)}c.stroke();
+   c.fillStyle=rgb(22,20,18);c.fillRect(0,jy+10,W,H-jy-10);
+   headRule(c,K); return o;
+  },
+  // the composing stick: a brass bar with one slot per lane
+  line(E,pulse){const{c,x0,F,lw,jy,N}=E;
+   c.fillStyle=rgb(184,144,46);c.fillRect(x0-4,jy-7,F+8,17);c.fillStyle=`rgba(240,214,130,${.5+.5*pulse})`;c.fillRect(x0-4,jy-7,F+8,4);
+   c.fillStyle=rgb(138,106,30);c.fillRect(x0-8,jy-10,8,24);c.strokeStyle=rgb(120,92,26);c.lineWidth=1.5;for(let l=0;l<N;l++)c.strokeRect(x0+l*lw+lw*.2,jy,lw*.6,7)},
+  // a type block, face up. Its face shows the character once it has been revealed (in an earlier play); until then a geta.
+  note(E,x,y,r,l,n){const{c}=E,s=r*1.8,h=s/2;
+   c.fillStyle=rgb(124,131,138);c.beginPath();c.roundRect(x-h,y-h,s,s,3);c.fill();
+   c.fillStyle=rgb(224,228,231);c.fillRect(x-h*.82,y-h*.82,s*.82,s*.82);c.fillStyle=rgb(88,94,100);c.fillRect(x-h,y+h*.66,s,s*.06);
+   const u=n?.wi&&G.ly?G.ly[n.wi[0]]?.u[n.wi[1]]:null;
+   if(u?.length&&u.every(ch=>ch.st)){c.fillStyle=rgb(22,20,18);c.font=`700 ${Math.round(s*.56)}px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(u[0].c,x,y+1)}
+   else{c.fillStyle=rgb(44,42,40);c.fillRect(x-s*.24,y-s*.2,s*.48,s*.4);c.fillStyle=rgb(224,228,231);c.fillRect(x-s*.24,y-s*.085,s*.48,s*.05);c.fillRect(x-s*.24,y+s*.035,s*.48,s*.05)}},
+  fx(E,f,p,x){const{c,jy,K,lw}=E,q=lw*(.36+p*.3);c.strokeStyle=al(f.r==='P'?K.hit:K.ai,.9*(1-p));c.lineWidth=2.5;c.strokeRect(x-q/2,jy-q/2-6,q,q);
+   if(p<.4){c.strokeStyle=al(K.hit,.9*(1-p*2.5));c.lineWidth=2;c.beginPath();c.moveTo(x-q*.7,jy-q*.75);c.lineTo(x-q*.9,jy-q);c.moveTo(x,jy-q*.85);c.lineTo(x,jy-q*1.15);c.moveTo(x+q*.7,jy-q*.75);c.lineTo(x+q*.9,jy-q);c.stroke()}}
+ }
+};
+const pickStage=()=>{const k=Object.keys(TH).filter(x=>x!==ST.lastTh);return k[Math.floor(Math.random()*k.length)]};
+const isDark=(p=C.paper)=>{const m=p.match(/\d+/g);return m&&(+m[0]+ +m[1]+ +m[2])<300};
+function frame(){
+ raf=0;
+ if(!G||$('#play').hidden)return;
+ if(G.cd&&performance.now()>=G.cd){G.cd=0;G.paused=false;if(G.snd)ac.resume();else G.t0+=(performance.now()-G.pz)/1000}
+ if(!G.paused&&!G.over)update(clock());
+ if(!G)return;
+ const t=G.paused||G.over?G.ft:clock(); G.ft=t;
+ const TM=TH[G.th]||TH.koi, K=TM.pal?{...C,...TM.pal}:C;
+ const c=cx, sp=G.sp, N=G.N, x0=12, F=W-24, lw=F/N, jy=Math.round(H*.7), top=HEAD, vis=G.vis, Y=tn=>jy-(tn-t)/vis*(jy-top), rt=performance.now()/1000, dark=isDark(K.paper);
+ const E={c,x0,F,lw,jy,top,H,W,rt,K,dark,N};
+ c.setTransform(dpr,0,0,dpr,0,0);
+ if(!bgc||bgc.N!==N||bgc.th!==G.th){bgc=TM.bg?TM.bg(N,K):bg(N);bgc.N=N;bgc.th=G.th} c.drawImage(bgc,0,0,W,H);
+ if(TM.back)TM.back(E);else if(!TM.bg){c.fillStyle=al(K.ai,.07);c.fillRect(x0,jy,F,H-jy);pond(rt)}
+ for(let l=0;l<N;l++){if(G.down[l])G.fl[l]=1;if(G.fl[l]>0){const g=c.createLinearGradient(0,jy,0,jy-(jy-top)*.5);g.addColorStop(0,al(K.ai,.22*G.fl[l]));g.addColorStop(1,al(K.ai,0));c.fillStyle=g;c.fillRect(x0+l*lw,top+(jy-top)*.5,lw,(jy-top)*.5);G.fl[l]=Math.max(0,G.fl[l]-.1)}}
+ c.save();c.beginPath();c.rect(0,top,W,H-top);c.clip();
+ c.strokeStyle=al(K.ink,.12);c.beginPath();for(let b=Math.max(0,Math.floor(t/sp.bar));b*sp.bar<t+vis*1.1;b++){const y=Math.round(Y(b*sp.bar))+.5;if(y<jy&&y>top){c.moveTo(x0,y);c.lineTo(x0+F,y)}}c.stroke();
+ // judgement line: 6px, swelling to 12px on each beat, with a 2px paper edge
+ const ph=t>-4*sp.spb?(((t%sp.spb)+sp.spb)%sp.spb)/sp.spb:1, pulse=(1-ph)**3, th=6+6*pulse;
+ if(TM.line)TM.line(E,pulse);else{c.fillStyle=K.paper;c.fillRect(x0-2,jy-th/2-2,F+4,th+4);c.fillStyle=K.hit;c.fillRect(x0,jy-th/2,F,th)}
+ if(!G.snd){c.fillStyle=al(K.hit,.28*pulse);c.fillRect(x0,jy-22,F,44);c.fillStyle=al(K.ai,.25+.6*pulse);c.fillRect(0,top,4,H-top);c.fillRect(W-4,top,4,H-top)}
+ // notes
+ const R=Math.max(22,Math.min(30,lw*.24)), nt=(x,y,r,l,n)=>TM.note?TM.note(E,x,y,r,l,n):dot(x,y,r,l);
+ TM.deco?.(E,R);
+ for(let l=0;l<N;l++){
+  const ln=G.lanes[l], cxl=x0+l*lw+lw/2;
+  for(let i=G.idx[l];i<ln.length;i++){
+   const n=ln[i], yh=Y(n.t); if(yh<top-R&&(!n.e||Y(n.e)<top-R))break;
+   if(n.e){const held=G.hold[l]===n, ye=Math.max(top-R,Y(n.e)), hy=held?jy:yh;
+    if(hy>ye){c.fillStyle=al(K.ai,dark?(held?.45:.28):(held?.5:.32));c.fillRect(cxl-R*.5,ye,R,hy-ye);c.beginPath();c.arc(cxl,ye,R*.5,0,7);c.fill()}
+    nt(cxl,hy,R,l,n);
+   } else nt(cxl,yh,R,l,n);
+  }
+ }
+ G.fx=G.fx.filter(f=>rt-f.t<.45);
+ G.fx.forEach(f=>{const p=(rt-f.t)/.45,x=x0+f.l*lw+lw/2;if(TM.fx&&!G.quiet)return TM.fx(E,f,p,x);c.strokeStyle=G.quiet?al(K.ink,.3*(1-p)):al(f.r==='P'?K.hit:K.ai,.85*(1-p));c.lineWidth=3;c.beginPath();c.ellipse(x,jy,lw*(.22+p*.5),lw*(.08+p*.2),0,0,7);c.stroke();if(p<.6){c.lineWidth=2;c.beginPath();c.ellipse(x,jy,lw*(.12+p*.3),lw*(.04+p*.12),0,0,7);c.stroke()}});
+ c.restore();
+ c.textAlign='center';c.textBaseline='middle';
+ // judgement and combo live under the line, inside the tap band
+ const jt=jy+16+18;
+ lyr();
+ if(G.jd&&rt-G.jd.t<.6){const r=G.jd.r;c.globalAlpha=rt-G.jd.t>.45?(.6-(rt-G.jd.t))/.15:1;c.font='800 28px system-ui,sans-serif';c.fillStyle={P:K.hit,G:K.ai,B:K.ink,M:K.dim}[r];c.fillText({P:'◎ ぴったり',G:'○ よい',B:'△ おしい',M:'× ミス'}[r],x0+F/2,jt);c.globalAlpha=1}
+ if(!G.quiet&&G.combo>=5&&jt+60<G.lyTop){c.font='700 16px system-ui,sans-serif';c.fillStyle=al(K.ink,.75);c.fillText(G.combo+' 連続',x0+F/2,jt+32)}
+ if(FINE.matches){c.font='600 14px system-ui,sans-serif';c.fillStyle=al(K.ink,.4);(N===2?['F','J']:['D','F','J','K']).forEach((k,l)=>c.fillText(k,x0+l*lw+lw/2,H-22))}
+ if(t<0&&!G.over){const n=Math.min(4,Math.ceil(-t/sp.spb));c.font='700 72px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif';c.fillStyle=K.ink;c.fillText(n,x0+F/2,top+(jy-top)*.45)}
+ if(G.paused&&G.cd){const n=Math.ceil((G.cd-performance.now())/1000/sp.spb);c.font='700 72px "Zen Old Mincho",serif';c.fillStyle=K.hit;c.fillText(Math.max(1,n),x0+F/2,top+(jy-top)*.45)}
+ // running head: date, title and accuracy, like the margin of a newspaper page
+ c.fillStyle=al(K.ink,.1);c.fillRect(0,0,W,3);c.fillStyle=K.ai;c.fillRect(0,0,W*Math.max(0,Math.min(1,t/G.end)),3);
+ const judged=G.cnt.P+G.cnt.G+G.cnt.B+G.cnt.M, k=curKey;
+ c.textAlign='left';c.fillStyle=K.ink;c.font='700 15px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif';
+ c.fillText(`${+k.slice(5,7)}月${+k.slice(8)}日 今日の一曲「${sp.name}」`,64,24);
+ c.font='13px system-ui,sans-serif';c.fillStyle=K.dim;c.fillText(`${DN[G.d][0]} · ${G.honban?'本番':G.again?'もう一度':'練習'}${G.snd?'':' · 音なし'} · ${TM.name}`,64,44);
+ c.textAlign='right';c.font='800 22px system-ui,sans-serif';c.fillStyle=K.ink;c.fillText(judged?Math.round(G.pts/judged*100)+'%':'',W-14,34);
+ loop();
+ // a koi seen from above, swimming down to the line: round body (its centre is the timing point), tail fin trailing above
+ function dot(x,y,r,l){
+  const kohaku=(l+(N===2?0:Math.floor(l/2)))%2===0, body=kohaku?K.cream:K.koi, spot=kohaku?K.koi2:K.cream, sw=RM.matches?0:Math.sin(rt*7+l*1.3)*r*.18;
+  c.fillStyle=kohaku?K.koi2:K.koi;
+  c.beginPath();c.moveTo(x,y-r*.7);c.quadraticCurveTo(x+sw,y-r*1.25,x-r*.55+sw,y-r*1.75);c.quadraticCurveTo(x+sw,y-r*1.45,x+r*.55+sw,y-r*1.75);c.quadraticCurveTo(x+sw,y-r*1.25,x,y-r*.7);c.fill();
+  c.beginPath();c.ellipse(x-r*.78,y+r*.05,r*.32,r*.13,-.7,0,7);c.ellipse(x+r*.78,y+r*.05,r*.32,r*.13,.7,0,7);c.fill();
+  c.fillStyle=dark?al(body,.9):body;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+  c.save();c.clip();c.fillStyle=dark?al(spot,.9):spot;c.beginPath();c.ellipse(x-r*.25,y+r*.2,r*.42,r*.34,.4,0,7);c.ellipse(x+r*.35,y-r*.38,r*.3,r*.24,-.3,0,7);c.fill();c.restore();
+  c.strokeStyle=dark?al(K.paper,.9):K.ink;c.lineWidth=dark?2:2.5;c.beginPath();c.arc(x,y,r-1,0,7);c.stroke();
+ }
+ // the headline being printed: drafts in pale ink, printed chunks in ink (vermilion for a moment), missed ones in grey ink
+ function lyr(){
+  G.lyTop=1e9; if(!G.ly?.length||!G.show)return;
+  let s=0; G.ly.forEach((x,i)=>{if(t>=x.sw)s=i});
+  const L=G.ly[s], mw=F-36, bot=H-(FINE.matches?44:22), font=fs=>`600 ${fs}px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif`;
+  if(!L.lay||L.lay.W!==W){
+   for(const fs of [19,17,15]){
+    c.font=font(fs); const lines=[[]]; let x=0;
+    for(const w of L.w){
+     const ww=c.measureText(w.x).width; if(x+ww>mw&&x>0){lines.push([]);x=0}
+     let cx2=x; for(const ch of w.ch){const cw=c.measureText(ch.c).width;lines[lines.length-1].push({ch,x:cx2,ww:cw});cx2+=cw}
+     x+=ww;
+    }
+    L.lay={W,fs,lines}; if(lines.length<=2)break;
+   }
+  }
+  const {fs,lines}=L.lay, lh=Math.round(fs*1.5), top=bot-lines.length*lh;
+  G.lyTop=top-28;
+ const PN=TM.panel||{bg:al(K.paper,dark?.6:.72),ink:K.ink,dim:K.dim,done:K.ai,hid:al(K.ink,dark?.24:.18)};
+  c.fillStyle=PN.bg; c.beginPath(); c.roundRect(x0+8,top-28,F-16,bot-top+34,8); c.fill();
+  c.textAlign='center'; c.font='600 12px system-ui,sans-serif'; const got=L.cs.filter(c=>c.st).length, done=got===L.cs.length; c.fillStyle=done?PN.done:PN.dim; c.fillText(`見出し ${s+1}/${G.ly.length} · ${L.h.cat} · ${done?'全部そろいました':got+'/'+L.cs.length+'字'}`,x0+F/2,top-14);
+  c.textAlign='left'; c.font=font(fs);
+  lines.forEach((ln,i)=>{
+   const lw2=ln.length?ln[ln.length-1].x+ln[ln.length-1].ww:0, sx=x0+F/2-lw2/2, y=top+i*lh+lh/2;
+   ln.forEach(({ch,x,ww})=>{
+    if(!ch.st){if(ch.c!==' '){c.fillStyle=PN.hid;c.beginPath();c.roundRect(sx+x+ww*.08,y-fs*.42,ww*.84,fs*.84,2);c.fill();if(PN.geta){c.fillStyle=PN.bg;c.fillRect(sx+x+ww*.08,y-fs*.17,ww*.84,fs*.1);c.fillRect(sx+x+ww*.08,y+fs*.07,ww*.84,fs*.1)}}return}
+    c.fillStyle=PN.ink;
+    const p=ch.at&&!RM.matches?(rt-ch.at)/.3:1;
+    if(p<1){const s=1+.28*(1-p);c.save();c.translate(sx+x+ww/2,y);c.scale(s,s);c.fillText(ch.c,-ww/2,0);c.restore()}
+    else c.fillText(ch.c,sx+x,y);
+   });
+  });
+  c.textAlign='center';
+ }
+ // the pond under the line: two koi drifting and a pair of lily pads, kept faint so judgements stay readable
+ function pond(rt){
+  const y0=jy+8, h=H-y0, T=RM.matches?0:rt;
+  c.save();c.beginPath();c.rect(x0,y0,F,h);c.clip();
+  [[.18,.55,.07,1],[.72,.78,-.05,0]].forEach(([fx,fy,v,k],i)=>{
+   const ph=((T*v+fx)%1+1)%1, px=x0-40+ph*(F+80), py=y0+h*fy+Math.sin(T*.8+i)*6, len=Math.max(44,Math.min(70,F*.15)), d=v>0?0:Math.PI;
+   c.globalAlpha=dark?.32:.38; c.save();c.translate(px,py);c.rotate(d+Math.sin(T*1.2+i)*.12);
+   const b=k?K.cream:K.koi, s=k?K.koi2:K.cream, w=Math.sin(T*5+i)*len*.1;
+   c.fillStyle=b;c.beginPath();c.moveTo(-len*.42,0);c.quadraticCurveTo(-len*.62,w,-len*.8,w-len*.16);c.quadraticCurveTo(-len*.7,w,-len*.8,w+len*.16);c.quadraticCurveTo(-len*.62,w,-len*.42,0);c.fill();
+   c.beginPath();c.ellipse(len*.12,len*.15,len*.14,len*.05,.6,0,7);c.ellipse(len*.12,-len*.15,len*.14,len*.05,-.6,0,7);c.fill();
+   c.beginPath();c.ellipse(0,0,len*.5,len*.15,0,0,7);c.fill();c.save();c.clip();c.fillStyle=s;c.beginPath();c.ellipse(len*.18,-len*.04,len*.16,len*.1,.3,0,7);c.ellipse(-len*.2,len*.05,len*.12,len*.08,-.2,0,7);c.fill();c.restore();
+   c.restore();c.globalAlpha=1;
+  });
+  [[x0+F-26,H-30,22],[x0+20,H-62,15]].forEach(([px,py,r],i)=>{c.globalAlpha=dark?.4:.45;c.fillStyle=K.pad;c.beginPath();c.moveTo(px,py);c.ellipse(px,py,r,r*.78,0,.35+i,6+i);c.closePath();c.fill();c.globalAlpha=1});
+  c.restore();
+ }
+}
+function loop(){if(!raf)raf=requestAnimationFrame(frame)}
+
+/* ---------- events ---------- */
+$('#gopen').addEventListener('click',()=>{
+ const k=today(), r=ST.days[k];
+ if(r?.st){curKey=k;cur=day(k);track('replay_start',{from:'home'});begin(false);return}
+ if(ST.S.seen){curKey=k;cur=day(k);track('quick_start',{});begin(true);return}
+ openStart();
+});
+$('#gres').addEventListener('click',()=>{const k=today(),r=ST.days[k];if(!r?.res)return;curKey=k;cur=day(k);result(r.res,true,0,false)});
+$('#gchange').addEventListener('click',()=>openStart());
+$('#feed').addEventListener('click',e=>{const b=e.target.closest('[data-u]');if(b)openArt(HOMEU[+b.dataset.u])});
+$('#today').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)openArt(TODAY[+b.dataset.t])});
+$('#sback').addEventListener('click',()=>{home();show('#home')});
+$('#diffs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ST.S.diff=+b.dataset.d;save();startUI();$(`#diffs [data-d="${ST.S.diff}"]`).focus()});
+$('#snd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ST.S.sound=+b.dataset.s;save();if(ST.S.sound)prepare(cur);startUI();$(`#snd [data-s="${ST.S.sound}"]`).focus()});
+$('#lyr').addEventListener('change',e=>{ST.S.lyr=e.target.checked?1:0;save();track('lyrics_setting',{on:!!ST.S.lyr})});
+$('#vis').addEventListener('input',e=>{ST.S.vis=+e.target.value;save();$('#visv').textContent=ST.S.vis.toFixed(1)+'秒'});
+$('#past').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)openStart(b.dataset.k)});
+$('#go').addEventListener('click',()=>begin(true));
+$('#prac').addEventListener('click',()=>begin(false));
+$('#wsil').addEventListener('click',()=>{const h=PEND?.h;PEND=null;ST.S.sound=0;save();track('wait_silent',{});begin(!!h)});
+$('#wquit').addEventListener('click',()=>{PEND=null;$('#wov').hidden=true;openStart(curKey)});
+const again=()=>{curKey=LAST.k;cur=day(curKey);track('replay_start',{from:'result'});begin(false)};
+$('#rprac0').addEventListener('click',again);
+$('#pz').addEventListener('click',pause);
+$('#resume').addEventListener('click',resume);
+$('#quit').addEventListener('click',quit);
+$('#rcopy').addEventListener('click',()=>{const t=shareText(LAST.res,LAST.k);track('share_copy',{});navigator.clipboard?.writeText(t).then(()=>toast('結果をコピーしました'),()=>toast('コピーできませんでした。波形を長押ししてください'))});
+$('#rshare').addEventListener('click',()=>{const t=shareText(LAST.res,LAST.k);track('share',{});if(BR?.share)BR.share(t);else navigator.clipboard?.writeText(t).then(()=>toast('アプリではシェア画面が開きます。結果はコピーしました（デモ）'),()=>toast('アプリではシェア画面が開きます（デモ）'))});
+$('#rart').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)openArt(LAST.arts[+b.dataset.r])});
+$('#rprac').addEventListener('click',again);
+$('#rhome').addEventListener('click',()=>{home();show('#home')});
+$('#dmode').addEventListener('change',e=>{ST.dev.fx=e.target.value;save();track('fx_mode',{mode:ST.dev.fx});home()});
+$('#dnews').addEventListener('click',()=>loadNews());
+$('#dprev').addEventListener('click',()=>{ST.dev.shift--;save();home()});
+$('#dnext').addEventListener('click',()=>{ST.dev.shift++;save();home()});
+$('#dnow').addEventListener('click',()=>{ST.dev.shift=0;save();home()});
+$('#dreset').addEventListener('click',()=>{delete ST.days[today()];save();home();toast('今日の本番の記録を消しました')});
+$('#dcal').addEventListener('click',()=>{Object.assign(ST.S,{offA:0,offS:0,calA:0,calS:0,seen:0});save();toast('校正をリセットしました')});
+$('#dall').addEventListener('click',()=>{ST.days={};ST.arts={};Object.assign(ST.S,{offA:0,offS:0,calA:0,calS:0,seen:0});save();home();toast('記録をすべて消しました')});
+
+const ptr=new Map();
+const laneAt=x=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(G.N-1,Math.floor((x-r.left-12)/((r.width-24)/G.N))))};
+cv.addEventListener('pointerdown',e=>{if(!G||G.over||G.paused)return;e.preventDefault();const l=laneAt(e.clientX);ptr.set(e.pointerId,l);press(l,e)});
+const up=e=>{const l=ptr.get(e.pointerId);if(l==null)return;ptr.delete(e.pointerId);release(l,e)};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+addEventListener('keydown',e=>{
+ if(!G||$('#play').hidden)return;
+ const l=(G.N===2?KEY2:KEY4)[e.code];
+ if(l!=null&&!G.over&&!G.paused){e.preventDefault();if(!e.repeat)press(l,e);return}
+ if(e.code==='Escape'){if(G.paused&&!G.cd)resume();else pause()}
+});
+addEventListener('keyup',e=>{if(!G)return;const l=(G.N===2?KEY2:KEY4)[e.code];if(l!=null)release(l,e)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!$('#play').hidden)pause()});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',colors);
+const mo=new MutationObserver(colors); mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---------- boot ---------- */
+function boot(data){
+ if(/[?&]dev\b/.test(location.search))$("#dev").hidden=false;
+ try{const j=JSON.parse(localStorage.getItem('dtbeat')||'null');if(j){Object.assign(ST.S,j.S||{});ST.days=j.days||{};ST.arts=j.arts||{};Object.assign(ST.dev,j.dev||{})}}catch(e){}
+ if(data?.ST){Object.assign(ST.S,data.ST.S||{});ST.days={...ST.days,...(data.ST.days||{})};ST.arts={...ST.arts,...(data.ST.arts||{})};Object.assign(ST.dev,data.ST.dev||{})}
+ window.claude?.hot?.snapshot?.(()=>({ST}));
+ colors(); home(); show('#home'); track('entry_view',{day:today()});
+ const sp=day(today()); if(ST.S.sound)prepare(sp);
+ loadNews();
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NEWS.at&&Date.now()-NEWS.at>15*60e3)loadNews()});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

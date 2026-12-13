@@ -86,13 +86,21 @@ details.more summary{color:var(--ai)}
 .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .mrow .logo{font-weight:700;font-size:28px;letter-spacing:-.04em}
 .mrow .pill{font-weight:700;font-size:14px;letter-spacing:.06em;border:1.5px solid var(--ink);border-radius:999px;padding:2px 10px}
-/* nothing blinks or changes size: the rule stays still and a dot glides across it once per bar (4 beats) */
+/* the rule stays still and a dot glides across it once per bar (4 beats); like a note crossing the judgement line,
+   each beat mark lights up and gives off a small burst the moment the dot passes it */
 .pulsewrap{position:relative;margin-top:6px}
 .pulse{display:block;width:100%;height:14px}
 .pulse .tick{fill:var(--pop)}
 .pulsewrap .head{position:absolute;top:-1px;left:0;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--pop);opacity:0;animation:glide calc(var(--spb,.6s)*4) linear infinite}
 #home.calm .pulsewrap .head{animation:none;opacity:0}
-@keyframes glide{0%{left:0;opacity:0}6%{opacity:1}94%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes glide{0%{left:0;opacity:1}94%{opacity:1}100%{left:100%;opacity:0}}
+.pulse .tick{animation:tickhit calc(var(--spb,.6s)*4) linear infinite}
+.pulsewrap .hit{position:absolute;top:-4px;width:15px;height:15px;margin-left:-7.5px;border-radius:50%;pointer-events:none;opacity:0;
+ background:radial-gradient(circle,#fff 0 22%,#FFD23F 42%,rgba(255,210,63,0) 70%);box-shadow:0 0 0 2px var(--pop);animation:hit calc(var(--spb,.6s)*4) linear infinite}
+.pulse .t2,.pulsewrap .h2{animation-delay:var(--spb,.6s)}.pulse .t3,.pulsewrap .h3{animation-delay:calc(var(--spb,.6s)*2)}.pulse .t4,.pulsewrap .h4{animation-delay:calc(var(--spb,.6s)*3)}
+#home.calm .pulsewrap .hit{animation:none;opacity:0}#home.calm .pulse .tick{animation:none}
+@keyframes hit{0%{opacity:1;transform:scale(.5)}4%{opacity:1;transform:scale(1.15)}14%{opacity:0;transform:scale(1.9)}100%{opacity:0;transform:scale(1.9)}}
+@keyframes tickhit{0%{fill:#FFD23F}12%{fill:var(--pop)}100%{fill:var(--pop)}}
 .hero{position:relative;background:var(--hero);border-radius:24px;padding:18px 18px 16px;margin-top:6px}
 .sticker{display:inline-block;transform:rotate(-4deg);background:var(--lime);color:#111;border:1.5px solid #111;border-radius:999px;padding:2px 12px;font-size:14px;font-weight:900}
 .htop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
@@ -207,7 +215,7 @@ details button{min-height:40px;font-size:14px;padding:4px 6px}
  <header class="mast2">
   <div class="mrow"><b class="logo">Daily Beat</b><span class="pill" id="hdate"></span></div>
   <!-- a dot glides along the double rule at today's tempo; none in quiet mode or with reduced motion -->
-  <div class="pulsewrap"><svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg><i class="head" aria-hidden="true"></i></div>
+  <div class="pulsewrap"><svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick t1" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg><i class="head" aria-hidden="true"></i><i class="hit h1" style="left:0"></i><i class="hit h2" style="left:25%"></i><i class="hit h3" style="left:50%"></i><i class="hit h4" style="left:75%"></i></div>
  </header>
  <p class="demo" id="demo">１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しはまだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。</p>
  <article class="hero">

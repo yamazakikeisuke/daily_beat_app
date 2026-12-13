@@ -2,9 +2,14 @@
 
 ニュースアプリに組み込む、1日1曲のリズムゲームの試作です。朝日新聞デジタルへの組み込みの前に、GitHub Pages で試験公開するための構成になっています。`main` に push すると自動で公開されます。
 
+## 遊ぶ
+**https://yamazakikeisuke.github.io/daily_beat_app/**
+
+スマートフォンやパソコンのブラウザでそのまま遊べます。ホーム画面やデスクトップに追加する手順は「[ホーム画面・デスクトップに追加する](#ホーム画面デスクトップに追加する)」を見てください。
+
 ## フォルダ構成
 ```
-public/index.html          ゲーム本体（HTML・CSS・JS を1ファイルに）。公開されるのはこれだけ
+public/index.html          ゲーム本体（HTML・CSS・JS を1ファイルに）。公開されるのは public/ の中身だけ
 .github/workflows/pages.yml  push のたびと毎朝4時に、見出しを取得して public/ を GitHub Pages に公開する
 scripts/fetch-news.mjs     RSS から見出し・URL・分野・日時だけを取り出して public/news.json に書く
 public/manifest.webmanifest, public/icons/  ホーム画面・デスクトップに追加したときの名前とアイコン

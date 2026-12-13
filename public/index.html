@@ -14,14 +14,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#15191c" media="(prefers-color-scheme: dark)">
-<meta name="description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。本番は1日1回（練習は何度でも）。登録なし、ブラウザですぐ遊べる。">
+<meta name="description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しはまだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。本番は1日1回（練習は何度でも）。登録なし、ブラウザですぐ遊べる。">
 <!-- link previews on social media and chat apps (the image is drawn by scripts/make-og.mjs). No headlines here: they are never republished. -->
 <link rel="canonical" href="https://yamazakikeisuke.github.io/daily_beat_app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Daily Beat">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="Daily Beat｜たたいて、ニュースをめくれ。">
-<meta property="og:description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。本番は1日1回（練習は何度でも）。登録なし、ブラウザですぐ遊べる。">
+<meta property="og:description" content="１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しはまだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていく。本番は1日1回（練習は何度でも）。登録なし、ブラウザですぐ遊べる。">
 <meta property="og:url" content="https://yamazakikeisuke.github.io/daily_beat_app/">
 <meta property="og:image" content="https://yamazakikeisuke.github.io/daily_beat_app/og.png">
 <meta property="og:image:width" content="1200">
@@ -209,7 +209,7 @@ details button{min-height:40px;font-size:14px;padding:4px 6px}
   <!-- a dot glides along the double rule at today's tempo; none in quiet mode or with reduced motion -->
   <div class="pulsewrap"><svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg><i class="head" aria-hidden="true"></i></div>
  </header>
- <p class="demo" id="demo">１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。</p>
+ <p class="demo" id="demo">１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しはまだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。</p>
  <article class="hero">
   <div class="htop"><span class="sticker">今日の一曲</span>
   <p class="bubble">拍に合わせてたたいて、<br>見出しを<em>めくれ！</em></p></div>
@@ -358,13 +358,22 @@ const fmt=k=>{const [,m,d]=k.split('-');return `${+m}月${+d}日（${'日月火�
 
 /* ---------- song styles (original material) ---------- */
 const STY={
- chill:{genre:'チル',
-  ch:[{r:38,pc:[2,6,9]},{r:47,pc:[11,2,6]},{r:43,pc:[7,11,2]},{r:45,pc:[9,1,4]}],pool:[62,64,66,69,71,74,76,78,81],
-  rh:{A:[[[0,4],[4,4],[8,8]],[[0,6],[6,2],[8,8]],[[0,4],[4,2],[6,2],[8,4],[12,4]],[[0,8],[8,8]]],
-      C:[[[0,2],[2,2],[4,4],[8,2],[10,2],[12,4]],[[0,3],[3,3],[6,2],[8,8]],[[0,2],[2,2],[4,2],[6,2],[8,4],[12,4]],[[0,4],[4,4],[8,8]]],
-      D:[[[0,16]],[[0,8],[8,8]],[[0,16]],[[0,8],[8,8]]]},
-  dr:{A:{k:[0,10],s:[8],h:'8'},C:{k:[0,6,10],s:[8],h:'16'},bass:'long',arp:'C',as:2},
-  bo:[['triangle',0],['sine',0]],lead:{w:[['triangle',0],['sine',6]],f:2200,g:.16},pg:.045},
+ rock:{genre:'ロック',
+  ch:[{r:45,pc:[9,1,4]},{r:43,pc:[7,11,2]},{r:38,pc:[2,6,9]},{r:40,pc:[4,8,11]}],pool:[69,71,73,76,78,81,83,85,88],
+  rh:{A:[[[0,3],[3,3],[6,2],[8,4],[12,4]],[[0,2],[2,2],[4,4],[8,8]],[[0,3],[3,3],[6,2],[8,2],[10,2],[12,4]],[[0,8],[8,8]]],
+      B:[[[0,4],[4,4],[8,4],[12,4]],[[0,2],[2,4],[6,2],[8,8]],[[0,4],[4,4],[8,2],[10,2],[12,4]],[[0,4],[4,12]]],
+      C:[[[0,2],[2,2],[4,2],[6,2],[8,4],[12,4]],[[0,3],[3,3],[6,2],[8,2],[10,2],[12,4]],[[0,2],[2,2],[4,4],[8,2],[10,2],[12,2],[14,2]],[[0,4],[4,4],[8,8]]],
+      D:[[[0,8],[8,8]],[[0,16]],[[0,8],[8,8]],[[0,16]]]},
+  dr:{A:{k:[0,8,[10,.7]],s:[4,12],h:'8'},B:{k:[0,6,8],s:[4,12],h:'8'},C:{k:[0,[3,.7],8,10],s:[4,12],h:'8o'},bass:'8',arp:'',gtr:1},
+  bo:[['sawtooth',0]],lead:{w:[['sawtooth',-5],['square',5]],f:3000,g:.06},pg:.012},
+ chip:{genre:'8ビット',
+  ch:[{r:41,pc:[5,9,0]},{r:43,pc:[7,11,2]},{r:40,pc:[4,7,11]},{r:45,pc:[9,0,4]}],pool:[72,74,76,79,81,84,86,88,91],
+  rh:{A:[[[0,2],[2,2],[4,2],[6,2],[8,4],[12,4]],[[0,3],[3,1],[4,2],[6,2],[8,8]],[[0,2],[2,2],[4,2],[6,2],[8,2],[10,2],[12,4]],[[0,4],[4,4],[8,8]]],
+      B:[[[0,6],[6,2],[8,6],[14,2]],[[0,2],[2,2],[4,4],[8,4],[12,4]],[[0,6],[6,2],[8,4],[12,2],[14,2]],[[0,8],[8,8]]],
+      C:[[[0,2],[2,1],[3,1],[4,2],[6,2],[8,2],[10,2],[12,4]],[[0,3],[3,3],[6,2],[8,2],[10,2],[12,2],[14,2]],[[0,2],[2,2],[4,2],[6,2],[8,3],[11,3],[14,2]],[[0,2],[2,2],[4,4],[8,8]]],
+      D:[[[0,4],[4,4],[8,8]],[[0,16]],[[0,4],[4,4],[8,8]],[[0,16]]]},
+  dr:{A:{k:[0,8],s:[4,12],h:'8'},B:{k:[0,8,10],s:[4,12],h:'8'},C:{k:[0,4,8,12],s:[4,12],h:'16'},bass:'oct',arp:'ABC',as:1},
+  bo:[['triangle',0]],lead:{w:[['square',0]],f:7000,g:.055},aw:'square',ag:.045,pg:0},
  house:{genre:'ハウス',
   ch:[{r:41,pc:[5,9,0]},{r:38,pc:[2,5,9]},{r:46,pc:[10,2,5]},{r:48,pc:[0,4,7]}],pool:[65,67,69,72,74,77,79,81,84],
   rh:{A:[[[0,3],[3,3],[6,2],[8,8]],[[0,2],[2,2],[4,4],[8,4],[12,4]],[[0,3],[3,3],[6,2],[8,4],[12,4]],[[0,4],[4,4],[8,8]]],
@@ -389,8 +398,9 @@ const STY={
   dr:{A:{k:[0,10],s:[4,12],h:'8'},B:{k:[0,10],s:[4,12,[15,.5]],h:'16'},C:{k:[0,7,10],s:[4,12],h:'16'},bass:'reese',arp:'BC',as:1},
   bo:[['sawtooth',-14],['sawtooth',14]],lead:{w:[['square',-6],['sawtooth',6]],f:3200,g:.065}}
 };
-const BPM=[104,112,120,128,140,150,160]; // Sun..Sat
-const KIGO=[['初春','寒の入り','雪晴','冬木立'],['春隣','梅一輪','雪解','薄氷'],['春風','木の芽','花曇','水温む'],['花筏','春の宵','若草','朧月'],['薫風','若葉雨','初夏','青嵐'],['梅雨晴','紫陽花','夏至','蛍火'],['夕凪','夏木立','星祭','風鈴'],['晩夏','遠花火','蝉時雨','夕立'],['秋澄む','月見','虫の音','初嵐'],['秋晴','紅葉狩','鰯雲','夜長'],['小春日和','落葉','初霜','木枯らし'],['霜夜','冬至','柚子湯','冬銀河']];
+const BPM=[128,132,136,140,146,152,160]; // Sun..Sat, ±2 by date: never below 126
+const WST=['pop','pop','chip','pop','dnb','dnb','dnb']; // genre of each weekday, Sun..Sat (rock and house are kept above but not used now)
+const KIGO=[["初春","寒の入り","雪晴","冬木立","寒椿","雪見","寒月","霧氷","冬晴","風花","雪うさぎ","日脚伸ぶ"],["春隣","梅一輪","雪解","薄氷","春一番","冴返る","猫柳","余寒","早春","梅見","下萌","春寒"],["春風","木の芽","花曇","水温む","菜の花","春の雪","蝶","東風","土筆","陽炎","春の川","囀"],["花筏","春の宵","若草","朧月","花吹雪","桜","蛙","春眠","藤の花","山笑う","遅日","行く春"],["薫風","若葉雨","初夏","青嵐","鯉幟","新緑","卯の花","麦秋","新茶","牡丹","五月晴","葉桜"],["梅雨晴","紫陽花","夏至","蛍火","青梅","早苗","雨蛙","田植","若竹","五月雨","虹","衣替"],["夕凪","夏木立","星祭","風鈴","向日葵","雲の峰","夏祭","金魚","打水","炎天","蝉","夏の月"],["晩夏","遠花火","蝉時雨","夕立","盆踊","西瓜","朝顔","流星","稲妻","残暑","法師蝉","秋近し"],["秋澄む","月見","虫の音","初嵐","秋桜","鈴虫","赤とんぼ","秋の空","彼岸花","新米","野分","星月夜"],["秋晴","紅葉狩","鰯雲","夜長","天高し","栗","柿","秋祭","菊日和","木の実","渡り鳥","秋の灯"],["小春日和","落葉","初霜","木枯らし","時雨","冬紅葉","山茶花","冬の月","枯葉","銀杏散る","冬隣","落葉焚"],["霜夜","冬至","柚子湯","冬銀河","年の瀬","初雪","冬の星","冬籠","煤払","師走","冬ざれ","雪催"]]; // 12 season words a month
 const NOTE=['新しい年の朝です。今日もいい一日を。','寒さの底です。指先を温めてからどうぞ。','日差しに春の気配がします。','花の便りが届く季節になりました。','風が心地よい季節です。窓を開けて一曲いかが。','雨の朝は、音なしモードで静かにどうぞ。','夏休みを前に、少し軽めのテンポで。','暑い日が続きます。水分補給をお忘れなく。','夜が長くなってきました。','行楽の秋。移動中の一曲にどうぞ。','朝晩の冷え込みが増してきました。','冷え込む朝です。温かい飲み物をおともにどうぞ。'];
 const ARTS=[
  {id:'s1',cat:'くらし',t:'冬至のゆず湯、香りを長持ちさせるこつ'},
@@ -546,7 +556,7 @@ const DAY=new Map();
 function day(key){
  if(DAY.has(key))return DAY.get(key);
  const seed=fnv('dailytide:'+key) /* seed text kept from the old name so songs stay the same */, R=rng(seed), w=dow(key);
- const bpm=BPM[w]+Math.floor(R()*5)-2, style=bpm<116?'chill':bpm<134?'house':bpm<155?'pop':'dnb', T=STY[style];
+ const bpm=BPM[w]+Math.floor(R()*5)-2, style=WST[w], T=STY[style];
  const k=Math.floor(R()*7)-3;
  const rh={};for(const s in T.rh){const b=T.rh[s].slice(0,3);for(let i=2;i>0;i--){const j=Math.floor(R()*(i+1));[b[i],b[j]]=[b[j],b[i]]}rh[s]=[...b,T.rh[s][3]]}
  const sp={...T,key,style,bpm,seed,rh,ch:T.ch.map(c=>({r:c.r+k,pc:c.pc.map(p=>(p+k+12)%12)})),pool:T.pool.map(p=>p+k)};
@@ -556,7 +566,7 @@ function day(key){
  sp.F=[];for(const [,c,n] of sp.form.matchAll(/([A-Z])(\d+)/g))for(let i=0;i<+n;i++)sp.F.push(c);
  sp.bars=sp.F.length;sp.tend=sp.bars*sp.bar;sp.dur=sp.tend+2.8;
  const m=+key.slice(5,7)-1;
- sp.name=KIGO[m][Math.floor(R()*4)]; sp.note=NOTE[m];
+ R(); sp.name=KIGO[m][((+key.slice(8)-1)*5+m)%12]; // 12 straight days never share a name sp.note=NOTE[m];
  sp.ev=compose(sp); sp.charts=[0,1,2,3].map(d=>chartDay(sp,sp.ev,d));
  sp.hash=sp.charts.map(c=>fnv(JSON.stringify(c.map(n=>[Math.round(n.t*1000),n.l,Math.round(n.e*1000)]))).toString(16).padStart(8,'0'));
  DAY.set(key,sp); return sp;
@@ -572,7 +582,7 @@ function compose(sp){
    P[k].push({bar:bi,s,l,p:pool[i]});
   }));
  }
- const ev={kick:[],snare:[],hat:[],bass:[],lead:[],arp:[],pad:[],crash:[]};
+ const ev={kick:[],snare:[],hat:[],bass:[],lead:[],arp:[],pad:[],crash:[],gtr:[]};
  let s0=0;
  for(let b=0;b<sp.bars;b++){
   const k=F[b], t0=b*bar, c=ch[b%4], pn=padNotes(c.pc), at=s=>t0+s*sx, last=F[b+1]!==k, r=c.r-12;
@@ -580,11 +590,11 @@ function compose(sp){
   ev.pad.push({t:t0,ps:pn,d:bar});
   if(k==='I'){
    for(let s=0;s<16;s+=2) ev.hat.push({t:at(s)});
-   if(b-s0>=2){for(let s=0;s<16;s+=4) ev.kick.push({t:at(s),intro:1}); ev.bass.push({t:t0,p:r,d:bar*.95})}
+   if(b-s0>=2){for(let s=0;s<16;s+=4) ev.kick.push({t:at(s),intro:1}); for(let s=0;s<16;s+=4) ev.bass.push({t:at(s),p:r,d:sx*2.2,v:.6}); if(Y.gtr) ev.gtr.push({t:t0,p:c.r,d:bar*.95,v:.8})}
    if(last) for(let s=8;s<16;s++) ev.snare.push({t:at(s),v:.35+s/24,roll:1});
   } else if(k==='D'){
    for(let s=0;s<16;s+=4) ev.hat.push({t:at(s)});
-   ev.bass.push({t:t0,p:r,d:bar*.95});
+   ev.bass.push({t:t0,p:r,d:bar*.95}); if(Y.gtr) ev.gtr.push({t:t0,p:c.r,d:bar*.95,v:.8});
    if(last){for(let s=0;s<16;s+=4) ev.kick.push({t:at(s)}); for(let s=0;s<16;s+=(s<8?2:1)) ev.snare.push({t:at(s),v:.3+s/22,roll:1})}
   } else {
    const d=Y[k], C=k==='C';
@@ -599,6 +609,8 @@ function compose(sp){
    if(Y.bass==='8') for(let s=0;s<16;s+=2) ev.bass.push({t:at(s),p:r+(C&&s%4===2?12:0),d:sx*1.7});
    if(Y.bass==='off') for(let s=2;s<16;s+=4) ev.bass.push({t:at(s),p:r+(C&&s%8===6?12:0),d:sx*1.6});
    if(Y.bass==='long') ev.bass.push({t:at(0),p:r,d:sx*7.6},{t:at(8),p:r+7,d:sx*7.6});
+   if(Y.bass==='oct') for(let s=0;s<16;s+=2) ev.bass.push({t:at(s),p:r+(s%4===2?12:0),d:sx*1.5});
+   if(Y.gtr){if(k==='A') for(let s=0;s<16;s+=2) ev.gtr.push({t:at(s),p:c.r,d:sx*1.1,v:s%8===0?1:.75}); else ev.gtr.push({t:at(0),p:c.r,d:sx*7.6,v:1},{t:at(8),p:c.r,d:sx*(C?5.6:7.6),v:.9},...(C?[{t:at(14),p:c.r,d:sx*1.8,v:.8}]:[]))}
    if(Y.bass==='reese') ev.bass.push({t:at(0),p:r,d:sx*9.5},{t:at(10),p:r,d:sx*5.6});
    if(Y.arp.includes(k)){const ap=[0,1,2,1];for(let s=0,i=0;s<16;s+=Y.as,i++) ev.arp.push({t:at(s),p:pn[ap[i%4]]+12,s,i})}
   }
@@ -606,14 +618,15 @@ function compose(sp){
  }
  const T=sp.tend, top=pool.filter(p=>((p%12)+12)%12===ch[0].pc[0]).pop()||pool[5];
  ev.kick.push({t:T}); ev.crash.push({t:T});
- ev.bass.push({t:T,p:ch[0].r-12,d:1.6}); ev.lead.push({t:T,p:top,l:12,s:0,end:1,k:'E'}); ev.pad.push({t:T,ps:padNotes(ch[0].pc),d:2.2});
+ ev.bass.push({t:T,p:ch[0].r-12,d:1.6}); ev.lead.push({t:T,p:top,l:12,s:0,end:1,k:'E'}); ev.pad.push({t:T,ps:padNotes(ch[0].pc),d:2.2}); if(Y.gtr) ev.gtr.push({t:T,p:ch[0].r,d:2.2,v:1});
  return ev;
 }
 
 async function renderSong(sp,onp){
  const ev=sp.ev, sr=44100, oc=new OfflineAudioContext(2,Math.ceil(sr*sp.dur),sr), L=sp.lead;
- const comp=oc.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; comp.connect(oc.destination);
- const mix=oc.createGain(); mix.gain.value=.75; mix.connect(comp);
+ const lim=oc.createDynamicsCompressor(); lim.threshold.value=-3; lim.knee.value=0; lim.ratio.value=20; lim.attack.value=.001; lim.release.value=.1; lim.connect(oc.destination); // catches the few peaks the bus compressor lets through
+ const comp=oc.createDynamicsCompressor(); comp.threshold.value=-16; comp.ratio.value=4; comp.connect(lim);
+ const mix=oc.createGain(); mix.gain.value=.62; mix.connect(comp);
  const dl=oc.createDelay(1), fb=oc.createGain(), dw=oc.createGain();
  dl.delayTime.value=sp.spb*.75; fb.gain.value=.3; dw.gain.value=.3; dl.connect(fb).connect(dl); dl.connect(dw).connect(mix);
  const nb=oc.createBuffer(1,sr,sr), nd=nb.getChannelData(0), NR=rng(sp.seed); for(let i=0;i<sr;i++) nd[i]=NR()*2-1;
@@ -625,22 +638,26 @@ async function renderSong(sp,onp){
  const arpL=pan(-.45), arpR=pan(.45), hatBus=filt('highpass',7500,pan(.25)), snBus=filt('highpass',1800,mix), crBus=filt('highpass',4200,mix);
  const leadF=filt('lowpass',L.f,mix); leadF.connect(dl);
  const padF=filt('lowpass',1100,mix);
+ if(ev.gtr.length){const ws=oc.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1;cv[i]=Math.tanh(x*6)}ws.curve=cv;ws.oversample='2x';
+  const pre=oc.createGain();pre.gain.value=1.6;const post=oc.createGain();post.gain.value=.06;pre.connect(ws);ws.connect(filt('lowpass',2600,post));post.connect(pan(-.15));
+  ev.gtr.forEach(({t,p,d,v})=>{const g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(v*(d<.3?.25:.6),t+Math.max(.05,d));g.gain.linearRampToValueAtTime(0,t+d+.03);g.connect(pre);
+   [0,7,12].forEach(iv=>[-7,7].forEach(dt=>{const o=oc.createOscillator();o.type='sawtooth';o.frequency.value=mf(p+iv);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+d+.05)}))})}
  ev.kick.forEach(({t,v=1})=>{const o=oc.createOscillator(),g=oc.createGain();o.frequency.setValueAtTime(160,t);o.frequency.exponentialRampToValueAtTime(42,t+.14);env(g,t,.002,.95*v,.32);o.connect(g).connect(mix);o.start(t);o.stop(t+.4)});
  ev.snare.forEach(({t,v=1})=>{noise(t,.42*v,.16,snBus);const o=oc.createOscillator(),g=oc.createGain();o.type='triangle';o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(140,t+.08);env(g,t,.002,.3*v,.1);o.connect(g).connect(mix);o.start(t);o.stop(t+.15)});
  ev.hat.forEach(({t,o})=>noise(t,o?.11:.08,o?.2:.04,hatBus));
  ev.crash.forEach(({t})=>noise(t,.2,1.6,crBus));
- ev.bass.forEach(({t,p,d})=>{const f=oc.createBiquadFilter(),g=oc.createGain();f.type='lowpass';f.Q.value=5;f.frequency.setValueAtTime(950,t);f.frequency.exponentialRampToValueAtTime(240,t+Math.max(.1,d));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.3,t+.005);g.gain.setValueAtTime(.3,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);f.connect(g).connect(mix);
+ ev.bass.forEach(({t,p,d,v=1})=>{const f=oc.createBiquadFilter(),g=oc.createGain(),bv=.3*v;f.type='lowpass';f.Q.value=2;f.frequency.setValueAtTime(900,t);f.frequency.exponentialRampToValueAtTime(260,t+Math.min(.25,Math.max(.08,d*.6)));g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(bv,t+.008);g.gain.setValueAtTime(bv,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);f.connect(g).connect(mix);
   (sp.bo||[['sawtooth',0]]).forEach(([ty,dt])=>{const o=oc.createOscillator();o.type=ty;o.frequency.value=mf(p);o.detune.value=dt;o.connect(f);o.start(t);o.stop(t+d+.02)})});
  ev.lead.forEach(({t,p,l})=>{const d=l*sp.sx*.9,g=oc.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(L.g,t+.012);g.gain.setValueAtTime(L.g*.87,t+d);g.gain.linearRampToValueAtTime(0,t+d+.06);g.connect(leadF);
   L.w.forEach(([ty,dt])=>{const o=oc.createOscillator();o.type=ty;o.frequency.value=mf(p);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+d+.08)})});
- ev.arp.forEach(({t,p,i})=>{const o=oc.createOscillator(),g=oc.createGain();o.type='triangle';o.frequency.value=mf(p);env(g,t,.002,.09,.12);o.connect(g).connect(i%2?arpR:arpL);o.start(t);o.stop(t+.15)});
- ev.pad.forEach(({t,ps,d})=>{const g=oc.createGain(),pg=sp.pg||.03;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pg,t+.25);g.gain.setValueAtTime(pg,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d+.25);g.connect(padF);
+ ev.arp.forEach(({t,p,i})=>{const o=oc.createOscillator(),g=oc.createGain();o.type=sp.aw||'triangle';o.frequency.value=mf(p);env(g,t,.002,sp.ag||.09,.12);o.connect(g).connect(i%2?arpR:arpL);o.start(t);o.stop(t+.15)});
+ ev.pad.forEach(({t,ps,d})=>{const g=oc.createGain(),pg=sp.pg??.03;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(pg,t+.25);g.gain.setValueAtTime(pg,t+d-.1);g.gain.linearRampToValueAtTime(0,t+d+.25);g.connect(padF);
   ps.forEach(p=>[-8,8].forEach(dt=>{const o=oc.createOscillator();o.type='sawtooth';o.frequency.value=mf(p);o.detune.value=dt;o.connect(g);o.start(t);o.stop(t+d+.3)}))});
  for(let s=4;s<sp.dur-1;s+=4) oc.suspend(s).then(()=>{onp(Math.round(s/sp.dur*100));oc.resume()});
  return oc.startRendering();
 }
 
-/* ---------- charts: 2 lanes (easy), 4 lanes (normal), 4 lanes + holds (hard) ---------- */
+/* ---------- charts: 2 lanes (easy), 4 lanes (normal, some accompaniment), 4 lanes + holds (hard) ---------- */
 function lanes4(raw){
  const out=[], busy=[-9,-9,-9,-9]; let pl=1, pp=null, pt=-9;
  const free=(l,t)=>busy[l]<t-.02;
@@ -674,11 +691,19 @@ function chartDay(sp,ev,d){
  ev.kick.forEach(k=>{if(k.intro&&(d>0||step(k.t)%8===0))raw.push({t:k.t,p:d===0?(Math.floor(k.t/sp.bar)%2?127:0):60+step(k.t)})});
  if(d>=2){
   ev.arp.forEach(a=>{if(a.t<tail&&a.s%4===2&&!hasLead.has(Math.round(a.t/sx)))raw.push({t:a.t,p:a.p-5})});
+  ev.gtr.forEach(g=>{if(g.t<tail&&step(g.t)%4===2&&!hasLead.has(Math.round(g.t/sx)))raw.push({t:g.t,p:g.p+24})});
   ev.snare.forEach(s=>{if(s.t<tail&&(s.roll?step(s.t)%(d===3?1:2)===0:d===3)&&!hasLead.has(Math.round(s.t/sx)))raw.push({t:s.t,p:62+step(s.t)})});
+ } else if(d===1){
+  // normal also picks a few accompaniment notes: the arpeggio on the "and" of 2 and 4, and the backbeat in the chorus
+  ev.arp.forEach(a=>{if(a.t<tail&&a.s%8===6&&!hasLead.has(Math.round(a.t/sx)))raw.push({t:a.t,p:a.p-5,acc:1})});
+  ev.gtr.forEach(g=>{if(g.t<tail&&step(g.t)%8===6&&!hasLead.has(Math.round(g.t/sx)))raw.push({t:g.t,p:g.p+24,acc:1})});
+  ev.snare.forEach(s=>{const st=step(s.t);if(s.t<tail&&!s.roll&&st%8===4&&sp.F[Math.floor(s.t/sp.bar+1e-6)]==='C'&&!hasLead.has(Math.round(s.t/sx)))raw.push({t:s.t,p:62+st,acc:1})});
  }
  raw.sort((a,b)=>a.t-b.t);
- const gap=[.5,.25,1/7,1/9][d]-1e-3, keep=[]; let lt=-9;
- for(const r of raw){if(r.t-lt>=gap){keep.push(r);lt=r.t}}
+ // at most 2 / 5 / 7 / 9 notes a second (normal always allows eighth notes); accompaniment notes never push a melody note out
+ const gap=[.5,Math.min(.2,sp.spb/2),1/7,1/9][d]-1e-3; let keep=[], lt=-9;
+ for(const r of raw){if(!r.acc&&r.t-lt>=gap){keep.push(r);lt=r.t}}
+ raw.filter(r=>r.acc).forEach(r=>{const i=keep.findIndex(x=>x.t>r.t);const nx=i<0?9e9:keep[i].t,pv=i<0?(keep.at(-1)?.t??-9):i?keep[i-1].t:-9;if(r.t-pv>=gap&&nx-r.t>=gap)keep.splice(i<0?keep.length:i,0,r)});
  return d===0?lanes2(keep):lanes4(keep);
 }
 
@@ -707,7 +732,7 @@ function show(id){SCR.forEach(s=>$(s).hidden=s!==id);$(id).scrollTop=0;if(id==='
 const DN=[['やさしい','2レーン'],['ふつう','4レーン'],['むずかしい','4レーン・長押しあり'],['極','判定きびしめ']];
 // ranks say how it went, not how important an article is (90/75/55% unchanged)
 const RANKS=[['特ダネ','★★★★'],['お見事','★★★'],['いい調子','★★'],['これから','★']];
-const GENRE={チル:'ゆったり',ハウス:'おどれる',ポップ:'あかるい',ドラムンベース:'はやい'};
+const GENRE={ロック:'ロック','8ビット':'ゲーム音楽',ハウス:'おどれる',ポップ:'あかるい',ドラムンベース:'はやい'};
 const gname=sp=>GENRE[STY[sp.style].genre]||STY[sp.style].genre;
 // falling time in seconds behind three words
 const VIS=[['ゆっくり',1.6],['ふつう',1.2],['はやい',0.9]];
@@ -764,7 +789,7 @@ function home(){
  const tk=new Set(td.map(artKey)), md2=ms=>new Date(ms).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'});
  HOMEU=Object.entries(ST.arts).filter(([key])=>!tk.has(key)).map(([,v])=>v).sort((x,y)=>(y.seen||0)-(x.seen||0)).slice(0,30);
  $('#feed').innerHTML=HOMEU.length?HOMEU.map((r,i)=>{const g=[...r.rev].filter(c=>c==='1').length;return `<button class="acard" data-u="${i}"><b>${r.un?esc(r.t):maskT(r.t,r.rev)}</b><small><span>${esc(r.cat)} · ${r.un?`${md2(r.un)}にそろった`:`あと${r.rev.length-g}字`}${r.sample?' · サンプル記事':''}</span><span class="open">記事を読む →</span></small></button>`}).join(''):'<p class="dim" style="font-size:14px">まだありません。これまでに遊んだ見出しがここに並び、伏せ字のままでも記事を開けます。</p>';
- if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しは、まだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。'; else if(NEWS.trial)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。毎朝できたての1分の曲に合わせてたたくと、見出しが1字ずつめくれていきます。いまはサンプルの見出しを出しています（試験公開版）。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
+ if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。今日の見出しはまだ伏せ字。毎朝できたての1分の曲に合わせてたたくと、ニュースが1字ずつめくれていきます。'; else if(NEWS.trial)$('#demo').textContent='１分で楽しめるニュース×落下型音楽ゲーム。毎朝できたての1分の曲に合わせてたたくと、見出しが1字ずつめくれていきます。いまはサンプルの見出しを出しています（試験公開版）。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
  $('#dhash').textContent=sp.hash.join(' / ');
 }
 let cur=null, curKey=null, PEND=null;

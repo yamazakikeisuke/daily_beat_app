@@ -182,7 +182,7 @@ details button{min-height:40px;font-size:14px;padding:4px 6px}
   <!-- a dot glides along the double rule at today's tempo; none in quiet mode or with reduced motion -->
   <div class="pulsewrap"><svg class="pulse" viewBox="0 0 350 14" preserveAspectRatio="none" aria-hidden="true"><rect x="0" y="2" width="350" height="3" fill="var(--ink)"/><rect x="0" y="9" width="350" height="1" fill="var(--ink)"/><rect class="tick" x="0" y="0" width="3" height="7"/><rect class="tick t2" x="87" y="1" width="2" height="5"/><rect class="tick t3" x="175" y="1" width="2" height="5"/><rect class="tick t4" x="262" y="1" width="2" height="5"/></svg><i class="head" aria-hidden="true"></i></div>
  </header>
- <p class="demo" id="demo">ニュース×音ゲーのデモ画面です。ニュースは朝日新聞デジタルのRSSから読み込みます。</p>
+ <p class="demo" id="demo">ニュース×音ゲーアプリです。曲は毎日自動生成。ニュースは朝日新聞デジタルのRSSから読み込みます。</p>
  <article class="hero">
   <div class="htop"><span class="sticker">今日の一曲</span>
   <p class="bubble">拍に合わせてたたいて、<br>見出しを<em>めくれ！</em></p></div>
@@ -708,7 +708,7 @@ function home(){
  const tk=new Set(td.map(artKey)), md2=ms=>new Date(ms).toLocaleDateString('ja-JP',{month:'numeric',day:'numeric',timeZone:'Asia/Tokyo'});
  HOMEU=Object.entries(ST.arts).filter(([key])=>!tk.has(key)).map(([,v])=>v).sort((x,y)=>(y.seen||0)-(x.seen||0)).slice(0,30);
  $('#feed').innerHTML=HOMEU.length?HOMEU.map((r,i)=>{const g=[...r.rev].filter(c=>c==='1').length;return `<button class="acard" data-u="${i}"><b>${r.un?esc(r.t):maskT(r.t,r.rev)}</b><small><span>${esc(r.cat)} · ${r.un?`${md2(r.un)}にそろった`:`あと${r.rev.length-g}字`}${r.sample?' · サンプル記事':''}</span><span class="open">記事を読む →</span></small></button>`}).join(''):'<p class="dim" style="font-size:13px">まだありません。これまでに遊んだ見出しがここに並び、伏せ字のままでも記事を開けます。</p>';
- if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='ニュース×音ゲーのデモ画面です。見出しは朝日新聞デジタルのRSSから毎朝4時に取得しています。'; else if(NEWS.trial)$('#demo').textContent='ニュース×音ゲーのデモ画面です（試験公開版）。いまはサンプル記事を出しています。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
+ if(NEWS.via==='daily'&&NEWS.live)$('#demo').textContent='ニュース×音ゲーアプリです。曲は毎日自動生成。ニュースは朝日新聞デジタルのRSSから読み込みます。'; else if(NEWS.trial)$('#demo').textContent='ニュース×音ゲーアプリです。曲は毎日自動生成。いまはサンプル記事を出しています（試験公開版）。'; $('#dmode').value=ST.dev.fx; $('#dauto').textContent=`${{normal:'通常',quiet:'控えめ',off:'休止'}[NEWS.auto.mode]}（${NEWS.auto.why}）`; $('#dnews').textContent=NEWS.live?`${FEED_SRC}から${NEWS.items.length}件（${NEWS.via==='relay'?'同じサイトの中継':NEWS.via==='daily'?`毎朝の取得 ${new Date(NEWS.fetchedAt).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})}時点`:'アプリ経由'}、${new Date(NEWS.at).toLocaleTimeString('ja-JP')}）`:(NEWS.trial?`試験公開版で news.json を読めませんでした（${NEWS.err||'なし'}）`:`取得できませんでした（${NEWS.err||'読み込み中'}）`); $('#dday').textContent=k+(ST.dev.shift?`（${ST.dev.shift>0?'+':''}${ST.dev.shift}日）`:'');
  $('#dhash').textContent=sp.hash.join(' / ');
 }
 let cur=null, curKey=null, PEND=null;
@@ -895,6 +895,8 @@ function koi(c,x,y,a,len){
  c.beginPath();c.ellipse(len*.1,len*.15,len*.13,len*.05,.6,0,7);c.ellipse(len*.1,-len*.15,len*.13,len*.05,-.6,0,7);c.fill();c.restore();
 }
 const HEAD=60;
+// the headline panel sits under the running head, out of the thumbs' way; notes start falling below it
+const LYH=104, JYR=.80;
 function bg(N){
  const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(dpr,dpr);
  const x0=12,F=W-24,lw=F/N;
@@ -908,7 +910,8 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)');
 /* stages: the same chart drawn as koi, shooting stars, a waterfall or metal type. One is picked at random each play. */
 const rgb=(r,g,b)=>`rgb(${r}, ${g}, ${b})`;
 function offc(){const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(dpr,dpr);return [o,c]}
-const geo=N=>{const x0=12,F=W-24;return {x0,F,lw:F/N,jy:Math.round(H*.7)}};
+const hash01=n=>{let x=(n|0)*2654435761>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;x^=x>>>13;return (x>>>0)/4294967296};
+const geo=N=>{const x0=12,F=W-24;return {x0,F,lw:F/N,jy:Math.round(H*JYR)}};
 function spark(c,x,y,r){c.beginPath();c.moveTo(x,y-r);c.lineTo(x+r*.27,y-r*.27);c.lineTo(x+r,y);c.lineTo(x+r*.27,y+r*.27);c.lineTo(x,y+r);c.lineTo(x-r*.27,y+r*.27);c.lineTo(x-r,y);c.lineTo(x-r*.27,y-r*.27);c.closePath();c.fill()}
 function headRule(c,K){c.fillStyle=al(K.ink,.25);c.fillRect(0,HEAD-1,W,1)}
 const TH={
@@ -941,15 +944,35 @@ const TH={
    c.fillStyle=rgb(8,20,25);
    c.beginPath();c.moveTo(0,HEAD);c.lineTo(x0+4,HEAD);c.lineTo(x0-2,HEAD+(jy-HEAD)*.4);c.lineTo(x0+5,jy-20);c.lineTo(0,jy);c.fill();
    c.beginPath();c.moveTo(W,HEAD);c.lineTo(W-x0-4,HEAD);c.lineTo(W-x0+2,HEAD+(jy-HEAD)*.5);c.lineTo(W-x0-5,jy-30);c.lineTo(W,jy);c.fill();
-   for(let l=0;l<N;l++){const g=c.createLinearGradient(0,HEAD,0,jy);g.addColorStop(0,'rgba(191,230,239,.04)');g.addColorStop(1,'rgba(191,230,239,.15)');c.fillStyle=g;c.fillRect(x0+l*lw+lw*.1,HEAD,lw*.8,jy-HEAD)}
+   for(let l=0;l<N;l++){const g=c.createLinearGradient(0,HEAD,0,jy);g.addColorStop(0,'rgba(191,230,239,.10)');g.addColorStop(1,'rgba(191,230,239,.26)');c.fillStyle=g;c.fillRect(x0+l*lw+lw*.06,HEAD,lw*.88,jy-HEAD);
+    for(let i=0;i<9;i++){const h=hash01(l*31+i);c.fillStyle=`rgba(225,245,250,${.04+.07*hash01(i*7+l)})`;c.fillRect(x0+l*lw+lw*(.08+.84*h),HEAD,1+2*hash01(i+l*5),jy-HEAD)}}
    c.fillStyle=rgb(10,42,51);c.fillRect(0,jy,W,H-jy);
    headRule(c,K); return o;
   },
-  back(E){const{c,x0,lw,jy,N,rt,H,W}=E,T=RM.matches?0:rt;
-   c.strokeStyle='rgba(221,243,248,.14)';c.lineWidth=1.2;c.setLineDash([22,16]);c.lineDashOffset=-T*140;c.beginPath();
-   for(let l=0;l<N;l++)for(const f of [.25,.75]){const x=Math.round(x0+l*lw+lw*f)+.5;c.moveTo(x,HEAD);c.lineTo(x,jy)}
-   c.stroke();c.setLineDash([]);
-   c.strokeStyle='rgba(120,180,195,.35)';c.beginPath();[[.12,28],[.45,44],[.68,66]].forEach(([a,d])=>{const y=jy+d+Math.sin(T*1.3+d)*3;if(y<H-4){c.moveTo(W*a,y);c.lineTo(W*(a+.18),y)}});c.stroke()},
+  back(E){const{c,x0,F,lw,jy,N,rt,H,W}=E,T=RM.matches?0:rt,len=jy-HEAD;
+   // threads of water: each lane carries several, falling at different speeds, bright at the leading end
+   c.lineCap='round';
+   for(let l=0;l<N;l++)for(let i=0;i<8;i++){
+    const h=hash01(l*53+i*7+1),h2=hash01(l*11+i*29+5),x=x0+l*lw+lw*(.1+.8*h),v=320+300*h2,sl=50+110*h,
+     y=HEAD+((T*v+h*len*5)%(len+sl))-sl,y1=Math.max(HEAD,y),y2=Math.min(jy,y+sl);
+    if(y2<=y1)continue;
+    const g=c.createLinearGradient(0,y,0,y+sl);g.addColorStop(0,'rgba(225,245,250,0)');g.addColorStop(1,`rgba(240,251,253,${.22+.3*h2})`);
+    c.strokeStyle=g;c.lineWidth=1.4+2.6*h2;c.beginPath();c.moveTo(x,y1);c.lineTo(x,y2);c.stroke();
+   }
+   c.lineCap='butt';
+   // mist where the water hits the basin
+   const m=c.createLinearGradient(0,jy-90,0,jy+14);m.addColorStop(0,'rgba(220,242,248,0)');m.addColorStop(1,'rgba(220,242,248,.28)');c.fillStyle=m;c.fillRect(x0,jy-90,F,104);
+   // spray: droplets thrown up from the line and falling back
+   c.fillStyle='rgb(236,249,252)';
+   for(let i=0;i<30;i++){const h=hash01(i*17+3),p=((T*(1.1+h*.9)+h)%1+1)%1,bx=x0+F*hash01(i*5+11),dx=(hash01(i*3+7)-.5)*36,hy=18+46*hash01(i*13+2);
+    c.globalAlpha=(1-p)*.75;c.beginPath();c.arc(bx+dx*p,jy+6-Math.sin(p*Math.PI)*hy,1.2+1.6*hash01(i+40),0,7);c.fill()}
+   c.globalAlpha=1;
+   // the basin: foam on the surface and ripples drifting away
+   c.fillStyle='rgba(225,245,250,.16)';c.fillRect(x0,jy+4,F,6);
+   c.strokeStyle='rgba(150,205,218,.4)';c.lineWidth=1.5;c.beginPath();
+   for(let k=0;k<7;k++){const d=18+k*16,y0=jy+d;if(y0>H-6)break;const ph=T*(1.6-k*.12)+k*1.7;
+    for(let x=x0;x<=x0+F;x+=8){const y=y0+Math.sin(x*.045+ph)*2.6;x===x0?c.moveTo(x,y):c.lineTo(x,y)}}
+   c.stroke()},
   deco(E){const{c,x0,lw,jy,N,K}=E;c.strokeStyle=al(K.hit,.5);c.lineWidth=1.5;for(let l=0;l<N;l++){c.beginPath();c.ellipse(x0+l*lw+lw/2,jy,lw*.3,lw*.09,0,0,7);c.stroke()}},
   note(E,x,y,r){const{c}=E,w=Math.min(E.lw*.74,r*2.7),h=r*.95;
    c.fillStyle=rgb(244,251,253);c.strokeStyle=rgb(28,104,124);c.lineWidth=2.5;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill();c.stroke();
@@ -994,7 +1017,7 @@ function frame(){
  if(!G)return;
  const t=G.paused||G.over?G.ft:clock(); G.ft=t;
  const TM=TH[G.th]||TH.koi, K=TM.pal?{...C,...TM.pal}:C;
- const c=cx, sp=G.sp, N=G.N, x0=12, F=W-24, lw=F/N, jy=Math.round(H*.7), top=HEAD, vis=G.vis, Y=tn=>jy-(tn-t)/vis*(jy-top), rt=performance.now()/1000, dark=isDark(K.paper);
+ const c=cx, sp=G.sp, N=G.N, x0=12, F=W-24, lw=F/N, jy=Math.round(H*JYR), top=HEAD+(G.ly?.length&&G.show?LYH:0), vis=G.vis, Y=tn=>jy-(tn-t)/vis*(jy-top), rt=performance.now()/1000, dark=isDark(K.paper);
  const E={c,x0,F,lw,jy,top,H,W,rt,K,dark,N};
  c.setTransform(dpr,0,0,dpr,0,0);
  if(!bgc||bgc.N!==N||bgc.th!==G.th){bgc=TM.bg?TM.bg(N,K):bg(N);bgc.N=N;bgc.th=G.th} c.drawImage(bgc,0,0,W,H);
@@ -1003,10 +1026,12 @@ function frame(){
  c.save();c.beginPath();c.rect(0,top,W,H-top);c.clip();
  c.strokeStyle=al(K.ink,.12);c.beginPath();for(let b=Math.max(0,Math.floor(t/sp.bar));b*sp.bar<t+vis*1.1;b++){const y=Math.round(Y(b*sp.bar))+.5;if(y<jy&&y>top){c.moveTo(x0,y);c.lineTo(x0+F,y)}}c.stroke();
  c.restore();
- // tap pads: one rounded key per lane, centred on the line, lit while pressed, so the place to tap is always visible
+ // tap pads: one tall key per lane, from just above the line to the bottom edge (a tap anywhere in the lane counts), lit while pressed
  const R=Math.max(22,Math.min(30,lw*.24)), ph2=R+12;
  for(let l=0;l<N;l++){const px=x0+l*lw+5, pw=lw-10, on=G.down[l]>0||G.fl[l]>.5;
-  c.fillStyle=on?al(K.hit,dark?.34:.24):al(K.ink,dark?.12:.07);c.beginPath();c.roundRect(px,jy-ph2,pw,ph2*2,14);c.fill();
+  const pb=H-8, g=c.createLinearGradient(0,jy-ph2,0,pb);
+  if(on){g.addColorStop(0,al(K.hit,dark?.42:.32));g.addColorStop(1,al(K.hit,dark?.14:.08))}else{g.addColorStop(0,al(K.ink,dark?.13:.08));g.addColorStop(1,al(K.ink,dark?.06:.035))}
+  c.fillStyle=g;c.beginPath();c.roundRect(px,jy-ph2,pw,pb-(jy-ph2),16);c.fill();
   c.strokeStyle=on?al(K.hit,.95):al(K.ink,dark?.42:.32);c.lineWidth=on?3:1.5;c.stroke()}
  c.save();c.beginPath();c.rect(0,top,W,H-top);c.clip();
  // judgement line: 6px, swelling to 12px on each beat, with a 2px paper edge
@@ -1018,7 +1043,10 @@ function frame(){
  c.setLineDash([5,5]);c.lineWidth=2.5;c.strokeStyle=al(K.ink,dark?.7:.55);
  for(let l=0;l<N;l++){c.beginPath();c.arc(x0+l*lw+lw/2,jy,R,0,7);c.stroke()}
  c.setLineDash([]);
- const nt=(x,y,r,l,n)=>TM.note?TM.note(E,x,y,r,l,n):dot(x,y,r,l), cues=[];
+ const nt=(x,y,r,l,n)=>TM.note?TM.note(E,x,y,r,l,n):dot(x,y,r,l);
+ // first plays: 'tap here' over the lane of each of the first three notes, drawn under the notes so they pass over it
+ const tag=(x,y,txt,bgc,fg)=>{c.font='800 15px system-ui,sans-serif';c.textAlign='center';c.textBaseline='middle';const w=c.measureText(txt).width+22;c.fillStyle=bgc;c.beginPath();c.roundRect(x-w/2,y-15,w,30,15);c.fill();c.fillStyle=fg;c.fillText(txt,x,y+1)};
+ if(G.gs)for(const n of G.gs)if(n.t-t<2*sp.spb&&t-n.t<G.W.B){const x=x0+n.l*lw+lw/2;tag(Math.max(x0+60,Math.min(x0+F-60,x)),jy-ph2-20,'ここをタップ',K.hit,K.paper);c.fillStyle=K.hit;c.beginPath();c.moveTo(x-8,jy-ph2-6);c.lineTo(x+8,jy-ph2-6);c.lineTo(x,jy-ph2+3);c.fill()}
  TM.deco?.(E,R);
  for(let l=0;l<N;l++){
   const ln=G.lanes[l], cxl=x0+l*lw+lw/2;
@@ -1028,7 +1056,6 @@ function frame(){
     if(hy>ye){c.fillStyle=al(K.ai,dark?(held?.45:.28):(held?.5:.32));c.fillRect(cxl-R*.5,ye,R,hy-ye);c.beginPath();c.arc(cxl,ye,R*.5,0,7);c.fill()}
     nt(cxl,hy,R,l,n);
    } else nt(cxl,yh,R,l,n);
-   if(G.gs?.has(n)&&n.t-t<2*sp.spb&&t-n.t<G.W.B)cues.push(cxl);
   }
  }
  G.fx=G.fx.filter(f=>rt-f.t<.45);
@@ -1036,16 +1063,15 @@ function frame(){
  c.restore();
  c.textAlign='center';c.textBaseline='middle';
  // before the first note: how to play, over the pads
- const tag=(x,y,txt,bgc,fg)=>{c.font='800 15px system-ui,sans-serif';const w=c.measureText(txt).width+22;c.fillStyle=bgc;c.beginPath();c.roundRect(x-w/2,y-15,w,30,15);c.fill();c.fillStyle=fg;c.fillText(txt,x,y+1)};
  if(t<0&&!G.over&&!G.paused){const y=jy-ph2-24;tag(x0+F/2,y,N===2?'丸が輪に重なったら、左か右をタップ':'丸が輪に重なったら、その列をタップ',K.ink,K.paper);
   c.fillStyle=K.ink;for(let l=0;l<N;l++){const x=x0+l*lw+lw/2,yy=jy-ph2-4;c.beginPath();c.moveTo(x-7,yy-6);c.lineTo(x+7,yy-6);c.lineTo(x,yy+2);c.fill()}}
- cues.forEach(x=>{const y=jy-ph2-20;tag(Math.max(x0+60,Math.min(x0+F-60,x)),y,'ここをタップ',K.hit,K.paper);c.fillStyle=K.hit;c.beginPath();c.moveTo(x-8,jy-ph2-6);c.lineTo(x+8,jy-ph2-6);c.lineTo(x,jy-ph2+3);c.fill()});
  // judgement and combo live under the line, inside the tap band
- const jt=jy+ph2+20;
+ // judgement and combo sit in the middle of the pads, under the rings
+ const jt=Math.round((jy+R+10+H-12)/2);
  lyr();
- if(G.jd&&rt-G.jd.t<.6){const r=G.jd.r;c.globalAlpha=rt-G.jd.t>.45?(.6-(rt-G.jd.t))/.15:1;c.font='800 28px system-ui,sans-serif';c.fillStyle={P:K.hit,G:K.ai,B:K.ink,M:K.dim}[r];c.fillText({P:'◎ ぴったり',G:'○ よい',B:'△ おしい',M:'× ミス'}[r],x0+F/2,jt);c.globalAlpha=1}
- if(!G.quiet&&G.combo>=5&&jt+60<G.lyTop){c.font='700 16px system-ui,sans-serif';c.fillStyle=al(K.ink,.75);c.fillText(G.combo+' 連続',x0+F/2,jt+32)}
- if(FINE.matches){c.font='600 14px system-ui,sans-serif';c.fillStyle=al(K.ink,.4);(N===2?['F','J']:['D','F','J','K']).forEach((k,l)=>c.fillText(k,x0+l*lw+lw/2,H-22))}
+ if(G.jd&&rt-G.jd.t<.6){const r=G.jd.r;c.globalAlpha=rt-G.jd.t>.45?(.6-(rt-G.jd.t))/.15:1;c.font='800 28px system-ui,sans-serif';const jtx={P:'◎ ぴったり',G:'○ よい',B:'△ おしい',M:'× ミス'}[r],jw=c.measureText(jtx).width+28;c.fillStyle=al(K.paper,.82);c.beginPath();c.roundRect(x0+F/2-jw/2,jt-22,jw,44,22);c.fill();c.fillStyle={P:K.hit,G:K.ai,B:K.ink,M:K.dim}[r];c.fillText(jtx,x0+F/2,jt);c.globalAlpha=1}
+ if(!G.quiet&&G.combo>=5&&jt+40<H){c.font='700 16px system-ui,sans-serif';c.fillStyle=al(K.ink,.75);c.fillText(G.combo+' 連続',x0+F/2,jt+30)}
+ if(FINE.matches){c.font='600 14px system-ui,sans-serif';c.fillStyle=al(K.ink,.4);(N===2?['F','J']:['D','F','J','K']).forEach((k,l)=>c.fillText(k,x0+l*lw+lw/2,jy+R+16))}
  if(t<0&&!G.over){const n=Math.min(4,Math.ceil(-t/sp.spb));c.font='700 72px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif';c.fillStyle=K.ink;c.fillText(n,x0+F/2,top+(jy-top)*.45)}
  if(G.paused&&G.cd){const n=Math.ceil((G.cd-performance.now())/1000/sp.spb);c.font='700 72px "Zen Old Mincho",serif';c.fillStyle=K.hit;c.fillText(Math.max(1,n),x0+F/2,top+(jy-top)*.45)}
  // running head: date, title and accuracy, like the margin of a newspaper page
@@ -1070,7 +1096,7 @@ function frame(){
  function lyr(){
   G.lyTop=1e9; if(!G.ly?.length||!G.show)return;
   let s=0; G.ly.forEach((x,i)=>{if(t>=x.sw)s=i});
-  const L=G.ly[s], mw=F-36, bot=H-(FINE.matches?44:22), font=fs=>`600 ${fs}px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif`;
+  const L=G.ly[s], mw=F-36, font=fs=>`600 ${fs}px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif`;
   if(!L.lay||L.lay.W!==W){
    for(const fs of [19,17,15]){
     c.font=font(fs); const lines=[[]]; let x=0;
@@ -1082,8 +1108,7 @@ function frame(){
     L.lay={W,fs,lines}; if(lines.length<=2)break;
    }
   }
-  const {fs,lines}=L.lay, lh=Math.round(fs*1.5), top=bot-lines.length*lh;
-  G.lyTop=top-28;
+  const {fs,lines}=L.lay, lh=Math.round(fs*1.5), top=HEAD+8+28, bot=top+lines.length*lh;
  const PN=TM.panel||{bg:al(K.paper,dark?.6:.72),ink:K.ink,dim:K.dim,done:K.ai,hid:al(K.ink,dark?.24:.18)};
   c.fillStyle=PN.bg; c.beginPath(); c.roundRect(x0+8,top-28,F-16,bot-top+34,8); c.fill();
   c.textAlign='center'; c.font='600 12px system-ui,sans-serif'; const got=L.cs.filter(c=>c.st).length, done=got===L.cs.length; c.fillStyle=done?PN.done:PN.dim; c.fillText(`見出し ${s+1}/${G.ly.length} · ${L.h.cat} · ${done?'全部そろいました':got+'/'+L.cs.length+'字'}`,x0+F/2,top-14);

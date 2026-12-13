@@ -978,32 +978,50 @@ const TH={
    c.fillStyle=rgb(244,251,253);c.strokeStyle=rgb(28,104,124);c.lineWidth=2.5;c.beginPath();c.roundRect(x-w/2,y-h/2,w,h,h/2);c.fill();c.stroke();
    c.fillStyle='rgba(244,251,253,.8)';c.beginPath();c.arc(x-w*.22,y-h*.95,2,0,7);c.fill();c.beginPath();c.arc(x+w*.18,y-h*1.1,1.6,0,7);c.fill()}
  },
+ // 活字 in a risograph look: warm paper, fluorescent pink and riso blue printed slightly out of register,
+ // halftone dots, registration marks and a colour bar, like a small-press zine.
  katsuji:{name:'活字',
-  pal:{paper:rgb(30,27,24),ink:rgb(242,237,225),dim:rgb(194,184,166),hit:rgb(240,200,96),ai:rgb(206,212,218)},
-  panel:{bg:rgb(242,237,225),ink:rgb(22,20,18),dim:rgb(79,73,64),done:rgb(138,100,16),hid:rgb(22,20,18),geta:1},
+  pal:{paper:rgb(243,239,229),ink:rgb(26,28,38),dim:rgb(98,96,104),hit:rgb(255,72,140),ai:rgb(0,120,191)},
+  panel:{bg:'rgba(255,253,247,.96)',ink:rgb(26,28,38),dim:rgb(98,96,104),done:rgb(0,120,191),hid:rgb(26,28,38),geta:1},
   bg(N,K){
-   const [o,c]=offc(),{x0,F,lw,jy}=geo(N),q=lw/2;
+   const [o,c]=offc(),{x0,F,lw,jy}=geo(N),ft=HEAD+LYH;
    c.fillStyle=K.paper;c.fillRect(0,0,W,H);
-   c.strokeStyle='rgba(255,240,210,.06)';c.lineWidth=1;c.beginPath();
-   for(let x=x0;x<=x0+F+1;x+=q){c.moveTo(Math.round(x)+.5,HEAD);c.lineTo(Math.round(x)+.5,jy)}
-   for(let y=HEAD+q;y<jy;y+=q){c.moveTo(x0,Math.round(y)+.5);c.lineTo(x0+F,Math.round(y)+.5)}c.stroke();
-   c.strokeStyle='rgba(255,240,210,.18)';c.beginPath();for(let l=0;l<=N;l++){const x=Math.round(x0+l*lw)+.5;c.moveTo(x,HEAD);c.lineTo(x,jy)}c.stroke();
-   c.fillStyle=rgb(22,20,18);c.fillRect(0,jy+10,W,H-jy-10);
+   // paper grain
+   c.fillStyle='rgba(26,28,38,.06)';for(let i=0;i<420;i++){c.fillRect(W*hash01(i*3+1),HEAD+(H-HEAD)*hash01(i*7+2),1,1)}
+   // two halftone screens, blue and pink, off register, growing towards the line
+   const dots=(col,ox,oy,step,k)=>{c.fillStyle=col;for(let y=HEAD+oy;y<jy;y+=step){const f=(y-HEAD)/(jy-HEAD),r=Math.max(0,(f*f)*step*k);if(r<.35)continue;
+    for(let x=x0+ox+((Math.round((y-HEAD)/step)%2)?step/2:0);x<x0+F;x+=step){c.beginPath();c.arc(x,y,r,0,7);c.fill()}}};
+   dots('rgba(0,120,191,.16)',4,6,11,.36);dots('rgba(255,72,140,.14)',7,9,13,.3);
+   // lane rules and lane numbers
+   c.strokeStyle='rgba(26,28,38,.16)';c.lineWidth=1;c.beginPath();for(let l=1;l<N;l++){const x=Math.round(x0+l*lw)+.5;c.moveTo(x,HEAD);c.lineTo(x,jy)}c.stroke();
+   c.font='700 11px "Space Grotesk",ui-monospace,monospace';c.textAlign='center';c.textBaseline='middle';
+   for(let l=0;l<N;l++){const x=x0+l*lw+lw/2;c.fillStyle='rgba(255,72,140,.85)';c.fillText(String(l+1).padStart(2,'0'),x+1.5,ft+15.5);c.fillStyle='rgba(26,28,38,.75)';c.fillText(String(l+1).padStart(2,'0'),x,ft+14)}
+   // registration marks at the field corners
+   const reg=(x,y)=>{c.strokeStyle='rgba(26,28,38,.55)';c.lineWidth=1;c.beginPath();c.arc(x,y,5,0,7);c.moveTo(x-9,y);c.lineTo(x+9,y);c.moveTo(x,y-9);c.lineTo(x,y+9);c.stroke()};
+   reg(x0+10,ft+14);reg(x0+F-10,ft+14);
    headRule(c,K); return o;
   },
-  // the composing stick: a brass bar with one slot per lane
-  line(E,pulse){const{c,x0,F,lw,jy,N}=E;
-   c.fillStyle=rgb(184,144,46);c.fillRect(x0-4,jy-7,F+8,17);c.fillStyle=`rgba(240,214,130,${.5+.5*pulse})`;c.fillRect(x0-4,jy-7,F+8,4);
-   c.fillStyle=rgb(138,106,30);c.fillRect(x0-8,jy-10,8,24);c.strokeStyle=rgb(120,92,26);c.lineWidth=1.5;for(let l=0;l<N;l++)c.strokeRect(x0+l*lw+lw*.2,jy,lw*.6,7)},
-  // a type block, face up. Its face shows the character once it has been revealed (in an earlier play); until then a geta.
+  // the printed rule: ink with a pink pass that drifts out of register on the beat, a colour bar and registration marks
+  line(E,pulse){const{c,x0,F,jy}=E,d=1+2.5*pulse;
+   c.fillStyle='rgba(255,72,140,.9)';c.fillRect(x0+d,jy-3+d,F,6);
+   c.fillStyle=rgb(26,28,38);c.fillRect(x0,jy-3,F,6);
+   [rgb(0,174,239),rgb(236,0,140),rgb(255,222,0),rgb(26,28,38)].forEach((col,i)=>{c.fillStyle=col;c.fillRect(x0+F-46+i*12,jy-16,10,8)});
+   c.strokeStyle=rgb(26,28,38);c.lineWidth=1;c.beginPath();c.arc(x0+8,jy-12,4,0,7);c.moveTo(x0+2,jy-12);c.lineTo(x0+14,jy-12);c.moveTo(x0+8,jy-18);c.lineTo(x0+8,jy-6);c.stroke()},
+  // a type block printed as a pink sticker with a blue pass behind it. Its face shows the character once it has been
+  // revealed (in an earlier play); until then a geta (〓).
   note(E,x,y,r,l,n){const{c}=E,s=r*1.8,h=s/2;
-   c.fillStyle=rgb(124,131,138);c.beginPath();c.roundRect(x-h,y-h,s,s,3);c.fill();
-   c.fillStyle=rgb(224,228,231);c.fillRect(x-h*.82,y-h*.82,s*.82,s*.82);c.fillStyle=rgb(88,94,100);c.fillRect(x-h,y+h*.66,s,s*.06);
+   c.fillStyle='rgba(0,120,191,.92)';c.beginPath();c.roundRect(x-h+4,y-h+4,s,s,7);c.fill();
+   c.fillStyle=rgb(255,72,140);c.beginPath();c.roundRect(x-h,y-h,s,s,7);c.fill();
+   c.strokeStyle=rgb(26,28,38);c.lineWidth=1.5;c.stroke();
    const u=n?.wi&&G.ly?G.ly[n.wi[0]]?.u[n.wi[1]]:null;
-   if(u?.length&&u.every(ch=>ch.st)){c.fillStyle=rgb(22,20,18);c.font=`700 ${Math.round(s*.56)}px "Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(u[0].c,x,y+1)}
-   else{c.fillStyle=rgb(44,42,40);c.fillRect(x-s*.24,y-s*.2,s*.48,s*.4);c.fillStyle=rgb(224,228,231);c.fillRect(x-s*.24,y-s*.085,s*.48,s*.05);c.fillRect(x-s*.24,y+s*.035,s*.48,s*.05)}},
-  fx(E,f,p,x){const{c,jy,K,lw}=E,q=lw*(.36+p*.3);c.strokeStyle=al(f.r==='P'?K.hit:K.ai,.9*(1-p));c.lineWidth=2.5;c.strokeRect(x-q/2,jy-q/2-6,q,q);
-   if(p<.4){c.strokeStyle=al(K.hit,.9*(1-p*2.5));c.lineWidth=2;c.beginPath();c.moveTo(x-q*.7,jy-q*.75);c.lineTo(x-q*.9,jy-q);c.moveTo(x,jy-q*.85);c.lineTo(x,jy-q*1.15);c.moveTo(x+q*.7,jy-q*.75);c.lineTo(x+q*.9,jy-q);c.stroke()}}
+   c.fillStyle=rgb(255,250,240);
+   if(u?.length&&u.every(ch=>ch.st)){c.font=`900 ${Math.round(s*.6)}px "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillText(u[0].c,x,y+1)}
+   else{c.fillRect(x-s*.26,y-s*.17,s*.52,s*.11);c.fillRect(x-s*.26,y+s*.06,s*.52,s*.11)}},
+  // a hit stamps a burst of halftone dots, pink for ◎, blue otherwise
+  fx(E,f,p,x){const{c,jy,lw}=E,col=f.r==='P'?'255,72,140':'0,120,191',R0=lw*(.18+p*.42);
+   c.fillStyle=`rgba(${col},${.9*(1-p)})`;
+   for(let i=0;i<16;i++){const a=i/16*Math.PI*2,rr=(i%2?R0*.72:R0);c.beginPath();c.arc(x+Math.cos(a)*rr,jy+Math.sin(a)*rr*.6,(i%2?2:3.2)*(1-p*.6),0,7);c.fill()}
+   if(p<.35){c.strokeStyle=`rgba(26,28,38,${.8*(1-p/.35)})`;c.lineWidth=2;const q=lw*(.3+p*.4);c.strokeRect(x-q/2,jy-q/2,q,q)}}
  }
 };
 // ?stage=koi|star|taki|katsuji fixes the stage (for checking the screens); otherwise a random one, never the last one

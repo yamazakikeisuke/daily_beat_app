@@ -10,6 +10,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+    
   schedule:
     # 04:17, 04:47 and 05:17 JST (19:17, 19:47, 20:17 UTC). The song changes at 04:00 JST. GitHub may start a
     # scheduled run late or drop it when busy (most often on the hour), so the times avoid :00 and there are
@@ -17,6 +18,7 @@ on:
     - cron: '18 19 * * *'
     - cron: '48 19 * * *'
     - cron: '18 20 * * *'
+    
   workflow_dispatch:
 
 permissions:
